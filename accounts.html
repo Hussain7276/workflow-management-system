@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WorkFlow Management – Client Accounts</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--brand-dark:#1a1d23;--green:#28a745;--sidebar-bg:#1e2230;--sidebar-link:#adb5bd;}
+    body{font-family:'DM Sans',sans-serif;background:#f0f2f5;}
+    .main-header.navbar{background:var(--brand-dark)!important;border-bottom:2px solid #2d3142;}
+    .navbar-brand{font-weight:700;font-size:1.15rem;color:#fff!important;}
+    .main-sidebar{background:var(--sidebar-bg)!important;}
+    .sidebar .nav-link{color:var(--sidebar-link)!important;font-weight:500;}
+    .sidebar .nav-link.active,.sidebar .nav-link:hover{color:#fff!important;background:rgba(255,255,255,.07)!important;border-radius:6px;}
+    .brand-link{background:#161924!important;border-bottom:1px solid #2d3142!important;}
+    .brand-link .brand-text{color:#fff!important;font-weight:700;}
+    .main-footer{background:var(--brand-dark);color:#6c757d;font-size:.78rem;text-align:center;padding:14px;}
+    .card{border:none;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.07);}
+    .card-header{background:#fff;border-bottom:1px solid #f0f0f0;border-radius:14px 14px 0 0!important;padding:14px 20px;}
+    .card-title{font-weight:700;font-size:.95rem;color:#1e2230;}
+    .btn-create{background:#28a745;color:#fff;border-radius:8px;font-weight:600;font-size:.85rem;padding:7px 16px;border:none;}
+    .btn-create:hover{background:#219a38;color:#fff;}
+    .modal-header{background:#1e2230;color:#fff;border-radius:8px 8px 0 0;}
+    .modal-title{font-weight:700;}
+    .form-label{font-weight:600;font-size:.82rem;color:#495057;}
+    .form-control:focus{border-color:#28a745;box-shadow:0 0 0 2px rgba(40,167,69,.15);}
+
+    /* KPI strip */
+    .kpi-strip{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+    .kpi-chip{background:#fff;border-radius:12px;padding:14px 20px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;gap:12px;min-width:140px;}
+    .kpi-chip .kico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+    .kpi-chip .knum{font-size:1.4rem;font-weight:800;}
+    .kpi-chip .klbl{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:#888;}
+    .kc-all .kico{background:#e9ecef;color:#1e2230;}.kc-all .knum{color:#1e2230;}
+    .kc-org .kico{background:#e3f2fd;color:#1565c0;}.kc-org .knum{color:#1565c0;}
+    .kc-ind .kico{background:#f3e5f5;color:#6a1b9a;}.kc-ind .knum{color:#6a1b9a;}
+    .kc-proj .kico{background:#e8f5e9;color:#28a745;}.kc-proj .knum{color:#28a745;}
+
+    /* Filters */
+    .filters-bar{background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .filters-bar input,.filters-bar select{border-radius:7px;font-size:.83rem;border:1.5px solid #e4e8f0;padding:5px 10px;height:33px;outline:none;transition:.15s;}
+    .filters-bar input:focus,.filters-bar select:focus{border-color:#28a745;}
+    .filters-bar input{flex:1;min-width:160px;}
+
+    /* Table */
+    .table thead th{background:#f8f9fa;font-weight:700;font-size:.73rem;letter-spacing:.5px;text-transform:uppercase;color:#6c757d;padding:10px 14px;border-bottom:2px solid #e9ecef;}
+    .table tbody td{vertical-align:middle;font-size:.85rem;color:#3a3f50;padding:9px 14px;}
+    .table tbody tr{cursor:pointer;}
+    .table tbody tr:hover td{background:#f0fdf4;}
+    .badge-org{background:#e3f2fd;color:#1565c0;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;}
+    .badge-ind{background:#f3e5f5;color:#6a1b9a;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;}
+    .act-btn{background:none;border:none;color:#6c757d;padding:4px 6px;border-radius:5px;cursor:pointer;font-size:.78rem;transition:.15s;}
+    .act-btn:hover{background:#e9ecef;color:#1e2230;}
+    .act-btn.danger:hover{background:#fce4ec;color:#dc3545;}
+    .no-results{text-align:center;padding:50px;color:#adb5bd;}
+    .no-results i{font-size:2.5rem;display:block;margin-bottom:10px;}
+
+    /* Client Avatar */
+    .client-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;color:#fff;flex-shrink:0;}
+    .cell-name{display:flex;align-items:center;gap:10px;}
+
+    /* Detail Panel */
+    #detailPanel{display:none;background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.1);margin-bottom:20px;overflow:hidden;}
+    .dp-hdr{background:linear-gradient(135deg,#1a1d23,#2d3142);color:#fff;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+    .dp-hdr h2{font-size:1.15rem;font-weight:800;margin:0 0 3px;}
+    .dp-hdr .sub{font-size:.82rem;color:#adb5bd;}
+    .close-btn{background:rgba(255,255,255,.12);border:none;color:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;}
+    .close-btn:hover{background:rgba(255,255,255,.22);}
+    .dp-tabs{display:flex;gap:0;border-bottom:1px solid #e9ecef;padding:0 24px;background:#fff;}
+    .dp-tab{padding:12px 18px;font-size:.85rem;font-weight:600;color:#6c757d;cursor:pointer;border-bottom:2px solid transparent;transition:.15s;}
+    .dp-tab.active{color:#28a745;border-bottom-color:#28a745;}
+    .dp-body{padding:20px 24px;}
+    .dp-meta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+    .meta-item{background:#f8f9fa;border-radius:8px;padding:12px 14px;border-left:3px solid #28a745;}
+    .mi-label{font-size:.68rem;font-weight:700;text-transform:uppercase;color:#adb5bd;margin-bottom:4px;}
+    .mi-value{font-size:.9rem;font-weight:700;color:#1e2230;}
+
+    /* Projects in detail */
+    .proj-link{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;margin-bottom:6px;background:#f0fdf4;border:1px solid #c3e6cb;text-decoration:none;transition:.15s;}
+    .proj-link:hover{background:#d4edda;}
+    .proj-link .pn{font-weight:600;font-size:.86rem;color:#1b7e3a;}
+    .proj-link .pd{font-size:.74rem;color:#888;}
+
+    .section-header{background:#f8f9fa;padding:10px 14px;border-radius:8px;font-weight:700;font-size:.85rem;color:#1e2230;margin-bottom:14px;}
+
+    /* Toast */
+    .wf-toast{position:fixed;bottom:24px;right:24px;z-index:9999;color:#fff;border-radius:10px;padding:12px 20px;font-size:.87rem;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.18);animation:fadeUp .3s ease;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <nav class="main-header navbar navbar-expand navbar-dark">
+    <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" data-widget="pushmenu" href="#"><i class="fas fa-bars"></i></a></li></ul>
+    <a href="dashboard.html" class="navbar-brand ml-2"><i class="fas fa-project-diagram mr-2"></i>Work Flow Management</a>
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item"><a class="nav-link btn-create mr-3" href="#" data-toggle="modal" data-target="#addClientModal"><i class="fas fa-plus mr-1"></i>Add Client</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#"><i class="fas fa-user-circle mr-1"></i> My Account</a>
+        <div class="dropdown-menu dropdown-menu-right">
+          <a class="dropdown-item" href="#"><i class="fas fa-user mr-2"></i>Profile</a>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item text-danger" href="#"><i class="fas fa-sign-out-alt mr-2"></i>Logout</a>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <a href="dashboard.html" class="brand-link"><span class="brand-text ml-3"><i class="fas fa-project-diagram mr-2 text-success"></i>WF Manage</span></a>
+    <div class="sidebar">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+          <li class="nav-item has-treeview">
+            <a href="#" class="nav-link"><i class="nav-icon fas fa-project-diagram"></i><p>Workflow <i class="right fas fa-angle-left"></i></p></a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item"><a href="projects.html" class="nav-link"><i class="fas fa-folder-open nav-icon"></i><p>Projects</p></a></li>
+              <li class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-tasks nav-icon"></i><p>Tasks</p></a></li>
+              <li class="nav-item"><a href="templates.html" class="nav-link"><i class="fas fa-copy nav-icon"></i><p>Templates</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-concierge-bell nav-icon"></i><p>Services</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-tools nav-icon"></i><p>Project Services</p></a></li>
+            </ul>
+          </li>
+          <li class="nav-item has-treeview menu-open">
+            <a href="#" class="nav-link active"><i class="nav-icon fas fa-users"></i><p>Clients <i class="right fas fa-angle-left"></i></p></a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item"><a href="accounts.html" class="nav-link active"><i class="fas fa-building nav-icon"></i><p>Accounts</p></a></li>
+              <li class="nav-item"><a href="contacts.html" class="nav-link"><i class="fas fa-address-book nav-icon"></i><p>Contacts</p></a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6"><h1 class="m-0" style="font-size:1.3rem;font-weight:800;color:#1e2230;">Client Accounts</h1></div>
+          <div class="col-sm-6"><ol class="breadcrumb float-sm-right"><li class="breadcrumb-item"><a href="dashboard.html">Home</a></li><li class="breadcrumb-item active">Accounts</li></ol></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+
+        <!-- KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-chip kc-all"><div class="kico"><i class="fas fa-building"></i></div><div><div class="knum" id="kpi-total">0</div><div class="klbl">Total Accounts</div></div></div>
+          <div class="kpi-chip kc-org"><div class="kico"><i class="fas fa-city"></i></div><div><div class="knum" id="kpi-org">0</div><div class="klbl">Organizations</div></div></div>
+          <div class="kpi-chip kc-ind"><div class="kico"><i class="fas fa-user"></i></div><div><div class="knum" id="kpi-ind">0</div><div class="klbl">Individuals</div></div></div>
+          <div class="kpi-chip kc-proj"><div class="kico"><i class="fas fa-folder-open"></i></div><div><div class="knum" id="kpi-proj">0</div><div class="klbl">Total Projects</div></div></div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+          <input type="text" id="searchInput" placeholder="Search accounts, DBA, GST…" oninput="applyFilters()">
+          <select id="filterType" onchange="applyFilters()" style="width:155px">
+            <option value="">All Types</option><option>Organization</option><option>Individual</option>
+          </select>
+          <button class="btn btn-sm btn-link text-danger" onclick="clearFilters()"><i class="fas fa-times mr-1"></i>Clear</button>
+          <div class="ml-auto">
+            <button class="btn btn-success btn-sm" data-toggle="modal" data-target="#addClientModal"><i class="fas fa-plus mr-1"></i>Add Client</button>
+          </div>
+        </div>
+
+        <!-- Detail Panel -->
+        <div id="detailPanel">
+          <div class="dp-hdr">
+            <div>
+              <h2 id="dp-name">—</h2>
+              <div class="sub" id="dp-sub">—</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+              <a href="projects.html" class="btn btn-success btn-sm"><i class="fas fa-folder-open mr-1"></i>View Projects</a>
+              <button class="close-btn" onclick="closeDetail()"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+          <div class="dp-tabs">
+            <div class="dp-tab active" onclick="switchTab('info',this)">Client Info</div>
+            <div class="dp-tab" onclick="switchTab('projects',this)">Projects</div>
+            <div class="dp-tab" onclick="switchTab('notes',this)">Notes</div>
+          </div>
+          <div class="dp-body">
+            <div id="tab-info"></div>
+            <div id="tab-projects" style="display:none;"></div>
+            <div id="tab-notes" style="display:none;"><p class="text-muted">No notes added yet.</p></div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card" id="tableSection">
+          <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr><th>#</th><th>Account Name</th><th>Type</th><th>DBA</th><th>GST/HST Number</th><th>Business Name</th><th>Inception Date</th><th style="width:80px"></th></tr>
+              </thead>
+              <tbody id="accountsTbody"></tbody>
+            </table>
+          </div>
+          <div class="card-footer d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center" style="gap:8px;">
+              <label class="mb-0 text-muted small">Per page:</label>
+              <select class="form-control form-control-sm" style="width:70px" id="perPageSel" onchange="currentPage=1;renderTable()"><option>10</option><option>25</option></select>
+              <small class="text-muted ml-1" id="pageInfo"></small>
+            </div>
+            <nav><ul class="pagination pagination-sm mb-0" id="pagination"></ul></nav>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer">Copyrights &copy;Bright Technologies 2011, 2025, Build 1.1.2.20250318. All Rights Reserved | <a href="#" class="text-secondary ml-2">Contact Us</a></footer>
+</div>
+
+<!-- Add/Edit Client Modal -->
+<div class="modal fade" id="addClientModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="clientModalTitle"><i class="fas fa-user-plus mr-2"></i>Add Client Account</h5>
+        <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="cl_id">
+        <div class="section-header"><i class="fas fa-building mr-2 text-success"></i>Client Information</div>
+        <div class="row">
+          <div class="col-md-3 mb-3"><label class="form-label">Client Type</label><select class="form-control" id="cl_type"><option>Organization</option><option>Individual</option></select></div>
+          <div class="col-md-3 mb-3"><label class="form-label">Account Name <span class="text-danger">*</span></label><input type="text" class="form-control" id="cl_name" placeholder="Account Name"></div>
+          <div class="col-md-3 mb-3"><label class="form-label">Business Name</label><input type="text" class="form-control" id="cl_biz" placeholder="Business Name"></div>
+          <div class="col-md-3 mb-3"><label class="form-label">Doing Business As (DBA)</label><input type="text" class="form-control" id="cl_dba" placeholder="DBA"></div>
+          <div class="col-md-3 mb-3"><label class="form-label">GST/HST Number</label><input type="text" class="form-control" id="cl_gst" placeholder="GST/HST Number"></div>
+          <div class="col-md-3 mb-3"><label class="form-label">Corporation Key</label><input type="text" class="form-control" id="cl_corp" placeholder="Corporation Key"></div>
+          <div class="col-md-3 mb-3"><label class="form-label">Business Website</label><input type="text" class="form-control" id="cl_web" placeholder="https://…"></div>
+          <div class="col-md-3 mb-3"><label class="form-label">Inception Date</label><input type="date" class="form-control" id="cl_date"></div>
+          <div class="col-md-6 mb-3"><label class="form-label">Address</label><textarea class="form-control" rows="2" id="cl_addr" placeholder="Street address…"></textarea></div>
+          <div class="col-md-3 mb-3"><label class="form-label">Postal Code</label><input type="text" class="form-control" id="cl_postal" placeholder="Postal Code"></div>
+          <div class="col-md-3 mb-3"><label class="form-label">Province</label><select class="form-control" id="cl_prov"><option>Ontario</option><option>Quebec</option><option>British Columbia</option><option>Alberta</option></select></div>
+          <div class="col-md-3 mb-3"><label class="form-label">City</label><input type="text" class="form-control" id="cl_city" placeholder="City"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button class="btn btn-success" onclick="saveClient()"><i class="fas fa-save mr-1"></i>Save Client</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js"></script>
+<script>
+/* ─── DATA ─── */
+let ACCOUNTS=[
+  {id:'a1',name:'1001151701 ONTARIO INC',type:'Organization',dba:'Pharma D',gst:'779792563',biz:'',corp:'',web:'',inception:'2025-10-30',addr:'29 CANARVAN CRT, BRAMPTON ON L7A 3V5',postal:'L7A 3V5',prov:'Ontario',city:'Brampton'},
+  {id:'a2',name:'Hasty Market',type:'Organization',dba:'Hasty Market',gst:'821445902',biz:'Hasty Market Corp',corp:'',web:'https://hastymarket.com',inception:'2018-06-15',addr:'',postal:'',prov:'Ontario',city:'Toronto'},
+  {id:'a3',name:'A AND LS ROYAL SCOOP',type:'Organization',dba:'A AND LS ROYAL SCOOP',gst:'934021177',biz:'',corp:'',web:'',inception:'2020-03-22',addr:'',postal:'',prov:'Ontario',city:'Brampton'},
+  {id:'a4',name:'Saad Logistics Inc.',type:'Organization',dba:'Saad Logistics',gst:'745891034',biz:'Saad Transport',corp:'',web:'',inception:'2019-09-01',addr:'',postal:'',prov:'Ontario',city:'Mississauga'},
+  {id:'a5',name:'LIMO BOYS INC',type:'Organization',dba:'Limo Boys',gst:'662349801',biz:'',corp:'',web:'',inception:'2017-11-14',addr:'',postal:'',prov:'Ontario',city:'Toronto'},
+  {id:'a6',name:'9124993 Canada Inc',type:'Organization',dba:'Advance Pet',gst:'712003549',biz:'Advance Pet Supply',corp:'',web:'',inception:'2021-05-07',addr:'',postal:'',prov:'Ontario',city:'Brampton'},
+  {id:'a7',name:'Green Leaf Fine Food Inc',type:'Organization',dba:'Green Leaf',gst:'889123456',biz:'Green Leaf Foods',corp:'',web:'',inception:'2022-08-26',addr:'',postal:'',prov:'Ontario',city:'Ottawa'},
+  {id:'a8',name:'Blue Sky Ventures Ltd.',type:'Individual',dba:'Blue Sky',gst:'554890123',biz:'',corp:'',web:'',inception:'2023-01-10',addr:'',postal:'',prov:'Ontario',city:'Toronto'},
+  {id:'a9',name:'Northern Star Bakery Inc',type:'Organization',dba:'Northern Star',gst:'631256780',biz:'Northern Star Bakery',corp:'',web:'',inception:'2020-04-18',addr:'',postal:'',prov:'Ontario',city:'Mississauga'},
+  {id:'a10',name:'Maple Ridge Consulting',type:'Individual',dba:'Maple Ridge',gst:'770044212',biz:'',corp:'',web:'',inception:'2016-07-30',addr:'',postal:'',prov:'Ontario',city:'Ottawa'}
+];
+
+const PROJECTS_MAP={
+  'Hasty Market':['ATM Placement','Home Insurance - Smith'],
+  '1001151701 ONTARIO INC':['T2 - 2025-12-31','HST - 2025-10-01 to 2025-12-31'],
+  'Saad Logistics Inc.':['HST - 2025-09-01 to 2026-08-31'],
+  'LIMO BOYS INC':['HST - 2025-09-01 to 2026-08-31','Auto Insurance - Limo Boys'],
+  '9124993 Canada Inc':['HST - 2025-09-01 to 2026-08-31'],
+  'Green Leaf Fine Food Inc':['HST - 2025-08-26 to 2026-08-25'],
+  'A AND LS ROYAL SCOOP':['ATM Placement']
+};
+
+let filtered=[...ACCOUNTS],currentPage=1,selectedId=null;
+
+$(function(){renderKpis();applyFilters();});
+
+/* ─── KPIs ─── */
+function renderKpis(){
+  $('#kpi-total').text(ACCOUNTS.length);
+  $('#kpi-org').text(ACCOUNTS.filter(a=>a.type==='Organization').length);
+  $('#kpi-ind').text(ACCOUNTS.filter(a=>a.type==='Individual').length);
+  const totalProj=Object.values(PROJECTS_MAP).reduce((s,arr)=>s+arr.length,0);
+  $('#kpi-proj').text(totalProj);
+}
+
+/* ─── FILTERS ─── */
+function applyFilters(){
+  const q=$('#searchInput').val().toLowerCase(),t=$('#filterType').val();
+  filtered=ACCOUNTS.filter(a=>{
+    const ms=!q||[a.name,a.dba,a.gst,a.biz].some(v=>(v||'').toLowerCase().includes(q));
+    return ms&&(!t||a.type===t);
+  });
+  currentPage=1; renderTable();
+}
+function clearFilters(){$('#searchInput').val('');$('#filterType').val('');applyFilters();}
+
+/* ─── TABLE ─── */
+function renderTable(){
+  const pp=parseInt($('#perPageSel').val())||10,total=filtered.length,pages=Math.max(1,Math.ceil(total/pp));
+  if(currentPage>pages) currentPage=pages;
+  const start=(currentPage-1)*pp,slice=filtered.slice(start,start+pp);
+  const tb=$('#accountsTbody'); tb.empty();
+  if(!slice.length){tb.html('<tr><td colspan="8" class="no-results"><i class="fas fa-search"></i>No accounts found.</td></tr>');$('#pageInfo').text('');$('#pagination').empty();return;}
+  slice.forEach((a,i)=>{
+    const initials=a.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    const colors=['#28a745','#1976d2','#f57c00','#6f42c1','#00897b','#e91e63','#ff5722','#607d8b'];
+    const bg=colors[(a.name.charCodeAt(0)+a.name.charCodeAt(1))%colors.length];
+    const projs=PROJECTS_MAP[a.name]||[];
+    const sel=a.id===selectedId;
+    tb.append(`<tr class="${sel?'table-success':''}" onclick="openDetail('${a.id}')">
+      <td class="text-muted">${start+i+1}</td>
+      <td><div class="cell-name"><div class="client-avatar" style="background:${bg}">${initials}</div><strong class="text-success">${h(a.name)}</strong></div></td>
+      <td><span class="${a.type==='Organization'?'badge-org':'badge-ind'}">${a.type}</span></td>
+      <td>${h(a.dba||'—')}</td>
+      <td><code style="font-size:.78rem;">${h(a.gst||'—')}</code></td>
+      <td>${h(a.biz||'—')}</td>
+      <td>${fd(a.inception)}</td>
+      <td onclick="event.stopPropagation()">
+        <button class="act-btn" onclick="editClient('${a.id}')"><i class="fas fa-edit"></i></button>
+        <button class="act-btn danger" onclick="deleteClient('${a.id}')"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`);
+  });
+  $('#pageInfo').text(`${start+1}–${Math.min(start+pp,total)} of ${total}`);
+  renderPagination(pages);
+}
+
+function renderPagination(pages){
+  const ul=$('#pagination');ul.empty();
+  const p=currentPage,prev=p===1,next=p===pages;
+  ul.append(`<li class="page-item${prev?' disabled':''}"><a class="page-link" href="#" onclick="goPage(1);return false;">«</a></li>`);
+  for(let i=Math.max(1,p-2);i<=Math.min(pages,p+2);i++){
+    ul.append(`<li class="page-item${i===p?' active':''}"><a class="page-link" href="#" onclick="goPage(${i});return false;">${i}</a></li>`);
+  }
+  ul.append(`<li class="page-item${next?' disabled':''}"><a class="page-link" href="#" onclick="goPage(${pages});return false;">»</a></li>`);
+}
+function goPage(p){currentPage=p;renderTable();}
+
+/* ─── DETAIL PANEL ─── */
+function openDetail(id){
+  const a=ACCOUNTS.find(x=>x.id===id); if(!a) return;
+  selectedId=id; renderTable();
+  $('#dp-name').text(a.name);
+  $('#dp-sub').text(`${a.type} • GST: ${a.gst||'N/A'} • ${a.city||'—'}`);
+  const projs=PROJECTS_MAP[a.name]||[];
+  // Info tab
+  const fields=[
+    {l:'Account Name',v:a.name},{l:'Type',v:a.type},{l:'DBA',v:a.dba||'—'},
+    {l:'Business Name',v:a.biz||'—'},{l:'GST/HST Number',v:a.gst||'—'},
+    {l:'Inception Date',v:fd(a.inception)},{l:'Province',v:a.prov||'—'},{l:'City',v:a.city||'—'}
+  ];
+  if(a.addr) fields.push({l:'Address',v:a.addr});
+  if(a.web) fields.push({l:'Website',v:`<a href="${h(a.web)}" target="_blank">${h(a.web)}</a>`});
+  $('#tab-info').html(`<div class="dp-meta-grid">${fields.map(f=>`<div class="meta-item"><div class="mi-label">${f.l}</div><div class="mi-value">${f.v}</div></div>`).join('')}</div>`);
+  // Projects tab
+  $('#tab-projects').html(projs.length?projs.map(p=>`<a href="projects.html" class="proj-link"><span class="pn"><i class="fas fa-folder-open mr-2"></i>${h(p)}</span><i class="fas fa-chevron-right" style="color:#adb5bd;font-size:.8rem;"></i></a>`).join(''):'<p class="text-muted">No projects linked to this client.</p>');
+  switchTab('info',document.querySelector('.dp-tab'));
+  $('#detailPanel').slideDown(200);
+  $('html,body').animate({scrollTop:$('#detailPanel').offset().top-70},250);
+}
+
+function closeDetail(){selectedId=null;$('#detailPanel').slideUp(180);renderTable();}
+
+function switchTab(tab,el){
+  document.querySelectorAll('.dp-tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  $('#tab-info,#tab-projects,#tab-notes').hide();
+  $(`#tab-${tab}`).show();
+}
+
+/* ─── SAVE CLIENT ─── */
+function saveClient(){
+  const name=$('#cl_name').val().trim();
+  if(!name){$('#cl_name').addClass('is-invalid');setTimeout(()=>$('#cl_name').removeClass('is-invalid'),2000);return;}
+  const id=$('#cl_id').val();
+  if(id){
+    const a=ACCOUNTS.find(x=>x.id===id); if(!a) return;
+    a.name=name; a.type=$('#cl_type').val(); a.dba=$('#cl_dba').val().trim();
+    a.biz=$('#cl_biz').val().trim(); a.gst=$('#cl_gst').val().trim();
+    a.corp=$('#cl_corp').val().trim(); a.web=$('#cl_web').val().trim();
+    a.inception=$('#cl_date').val(); a.addr=$('#cl_addr').val().trim();
+    a.postal=$('#cl_postal').val().trim(); a.prov=$('#cl_prov').val(); a.city=$('#cl_city').val().trim();
+    showToast(`"${name}" updated.`);
+  } else {
+    ACCOUNTS.push({id:'a_'+Date.now(),name,type:$('#cl_type').val(),dba:$('#cl_dba').val().trim(),biz:$('#cl_biz').val().trim(),gst:$('#cl_gst').val().trim(),corp:$('#cl_corp').val().trim(),web:$('#cl_web').val().trim(),inception:$('#cl_date').val(),addr:$('#cl_addr').val().trim(),postal:$('#cl_postal').val().trim(),prov:$('#cl_prov').val(),city:$('#cl_city').val().trim()});
+    showToast(`Client "${name}" added!`);
+  }
+  $('#addClientModal').modal('hide'); resetClientModal();
+  renderKpis(); applyFilters();
+  if(id&&selectedId===id) openDetail(id);
+}
+
+function editClient(id){
+  const a=ACCOUNTS.find(x=>x.id===id); if(!a) return;
+  $('#clientModalTitle').html('<i class="fas fa-edit mr-2"></i>Edit Client Account');
+  $('#cl_id').val(a.id); $('#cl_name').val(a.name); $('#cl_type').val(a.type); $('#cl_dba').val(a.dba);
+  $('#cl_biz').val(a.biz); $('#cl_gst').val(a.gst); $('#cl_corp').val(a.corp); $('#cl_web').val(a.web);
+  $('#cl_date').val(a.inception); $('#cl_addr').val(a.addr); $('#cl_postal').val(a.postal);
+  $('#cl_prov').val(a.prov); $('#cl_city').val(a.city);
+  $('#addClientModal').modal('show');
+}
+
+function deleteClient(id){
+  const a=ACCOUNTS.find(x=>x.id===id); if(!a) return;
+  if(!confirm(`Delete "${a.name}"?`)) return;
+  ACCOUNTS=ACCOUNTS.filter(x=>x.id!==id);
+  if(selectedId===id) closeDetail();
+  renderKpis(); applyFilters();
+  showToast(`"${a.name}" deleted.`,'danger');
+}
+
+function resetClientModal(){
+  $('#clientModalTitle').html('<i class="fas fa-user-plus mr-2"></i>Add Client Account');
+  $('#cl_id').val(''); $('#cl_name,#cl_biz,#cl_dba,#cl_gst,#cl_corp,#cl_web,#cl_addr,#cl_postal,#cl_city').val(''); $('#cl_date').val('');
+}
+$('#addClientModal').on('hidden.bs.modal',resetClientModal);
+
+/* ─── HELPERS ─── */
+function fd(str){if(!str)return'—';const d=new Date(str+'T00:00:00');return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function h(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function showToast(msg,type='success'){const bg=type==='danger'?'#dc3545':'#28a745';const t=$(`<div class="wf-toast" style="background:${bg};"><i class="fas fa-${type==='danger'?'trash-alt':'check-circle'} mr-2"></i>${msg}</div>`);$('body').append(t);setTimeout(()=>t.fadeOut(400,()=>t.remove()),3500);}
+</script>
+</body>
+</html>

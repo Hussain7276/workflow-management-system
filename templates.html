@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WorkFlow Management – Templates</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--green:#28a745;--green-dark:#219a38;--green-light:#e8f5e9;--dark:#1a1d23;--dark2:#2d3142;--sidebar:#1e2230;--sidebar-link:#adb5bd;--body-bg:#f0f2f5;--border:#e9ecef;--text:#1e2230;--muted:#6c757d;}
+    body{font-family:'DM Sans',sans-serif;background:var(--body-bg);}
+    .main-header.navbar{background:var(--dark)!important;border-bottom:2px solid var(--dark2);}
+    .navbar-brand{font-weight:700;font-size:1.15rem;color:#fff!important;}
+    .main-sidebar{background:var(--sidebar)!important;}
+    .sidebar .nav-link{color:var(--sidebar-link)!important;font-weight:500;}
+    .sidebar .nav-link.active,.sidebar .nav-link:hover{color:#fff!important;background:rgba(255,255,255,.07)!important;border-radius:6px;}
+    .brand-link{background:#161924!important;border-bottom:1px solid var(--dark2)!important;}
+    .brand-link .brand-text{color:#fff!important;font-weight:700;}
+    .card{border:none;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.07);}
+    .card-header{background:#fff;border-bottom:1px solid var(--border);border-radius:14px 14px 0 0!important;padding:14px 20px;}
+    .card-title{font-weight:700;font-size:.95rem;color:var(--text);}
+    .modal-header{background:#1e2230;color:#fff;border-radius:8px 8px 0 0;}
+    .modal-title{font-weight:700;}
+    .form-label{font-weight:600;font-size:.82rem;color:#495057;}
+    .form-control:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(40,167,69,.15);}
+    select.form-control{border-radius:6px;font-size:.87rem;}
+    .main-footer{background:var(--dark);color:#6c757d;font-size:.78rem;text-align:center;padding:14px;}
+    .btn-create{background:var(--green);color:#fff;border-radius:8px;font-weight:600;font-size:.85rem;padding:7px 16px;border:none;}
+    .btn-create:hover{background:var(--green-dark);color:#fff;}
+
+    /* ── KPI STRIP ── */
+    .kpi-strip{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+    .kpi-chip{background:#fff;border-radius:12px;padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;gap:12px;min-width:130px;}
+    .kpi-chip .kico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+    .kpi-chip .knum{font-size:1.35rem;font-weight:800;}
+    .kpi-chip .klbl{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:#888;}
+    .kc-all .kico{background:#e9ecef;color:var(--text);}.kc-all .knum{color:var(--text);}
+    .kc-tax .kico{background:#e3f2fd;color:#1565c0;}.kc-tax .knum{color:#1565c0;}
+    .kc-ins .kico{background:#f3e5f5;color:#6a1b9a;}.kc-ins .knum{color:#6a1b9a;}
+    .kc-used .kico{background:var(--green-light);color:var(--green);}.kc-used .knum{color:var(--green);}
+    .kc-clients .kico{background:#fff3e0;color:#e65100;}.kc-clients .knum{color:#e65100;}
+
+    /* ── FILTERS BAR ── */
+    .filters-bar{background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .filters-bar input,.filters-bar select{border-radius:7px;font-size:.83rem;border:1.5px solid #e4e8f0;padding:5px 10px;height:33px;outline:none;transition:.15s;}
+    .filters-bar input:focus,.filters-bar select:focus{border-color:var(--green);}
+    .filters-bar input{flex:1;min-width:180px;}
+    .view-toggle .btn.active{background:var(--dark);color:#fff;border-color:var(--dark);}
+
+    /* ── TEMPLATE CARDS ── */
+    .template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:16px;}
+    .tpl-card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.07);transition:.2s;border-top:4px solid #28a745;display:flex;flex-direction:column;gap:8px;position:relative;}
+    .tpl-card:hover{box-shadow:0 6px 24px rgba(0,0,0,.12);transform:translateY(-2px);}
+    .tpl-card .tpl-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+    .tpl-card .tpl-name{font-weight:800;font-size:.93rem;color:var(--text);line-height:1.3;}
+    .tpl-card .tpl-desc{font-size:.78rem;color:var(--muted);line-height:1.5;flex:1;}
+    .tpl-card .tpl-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;}
+    .tpl-card .tpl-actions{display:flex;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid var(--border);}
+    .badge-tasks{background:var(--green-light);color:#1b7e3a;border-radius:20px;padding:2px 9px;font-size:.68rem;font-weight:700;}
+    .badge-cat{border-radius:20px;padding:2px 9px;font-size:.68rem;font-weight:700;}
+    .bc-tax{background:#e3f2fd;color:#1565c0;}
+    .bc-insurance{background:#f3e5f5;color:#6a1b9a;}
+    .bc-pos{background:#fff3e0;color:#c45c00;}
+    .bc-cra{background:#fce4ec;color:#dc3545;}
+    .bc-other{background:#f0f0f0;color:#555;}
+
+    /* saved-by chip on card */
+    .saved-chip{display:inline-flex;align-items:center;gap:4px;background:#f0fdf4;border:1px solid #c3e6cb;border-radius:20px;padding:2px 8px;font-size:.67rem;font-weight:700;color:var(--green);margin-top:2px;}
+    .saved-chip i{font-size:.6rem;}
+
+    /* used-count badge */
+    .use-count-badge{position:absolute;top:12px;right:12px;background:var(--green);color:#fff;border-radius:20px;padding:2px 8px;font-size:.65rem;font-weight:800;}
+    .use-count-badge.zero{background:#e9ecef;color:#888;}
+
+    /* ── TABLE ── */
+    .table thead th{background:#f8f9fa;font-weight:700;font-size:.72rem;letter-spacing:.5px;text-transform:uppercase;color:#6c757d;padding:10px 14px;border-bottom:2px solid var(--border);}
+    .table tbody td{vertical-align:middle;font-size:.85rem;color:#3a3f50;padding:9px 14px;}
+    .table tbody tr:hover td{background:#f0fdf4;}
+    .act-btn{background:none;border:none;color:#6c757d;padding:4px 6px;border-radius:5px;cursor:pointer;font-size:.78rem;transition:.15s;}
+    .act-btn:hover{background:#e9ecef;color:var(--text);}
+    .act-btn.danger:hover{background:#fce4ec;color:#dc3545;}
+    .no-results{text-align:center;padding:48px;color:#adb5bd;}
+    .no-results i{font-size:2.5rem;display:block;margin-bottom:10px;}
+
+    /* ── DETAIL MODAL ── */
+    .task-row-edit{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;margin-bottom:8px;background:#fff;transition:.15s;}
+    .task-row-edit:hover{border-color:#c3e6cb;background:var(--green-light);}
+    .task-row-edit .task-num{width:24px;height:24px;background:var(--green);color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;}
+    .task-row-edit .task-name-edit{flex:1;font-size:.86rem;font-weight:600;color:var(--text);}
+    .task-row-edit .task-assignee{font-size:.75rem;color:var(--muted);}
+
+    /* Client usage history */
+    .usage-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;background:#f8f9fa;margin-bottom:6px;border-left:3px solid var(--green);}
+    .usage-item .ui-client{font-weight:700;font-size:.85rem;color:var(--text);}
+    .usage-item .ui-date{font-size:.75rem;color:var(--muted);}
+    .usage-item .ui-proj{font-size:.75rem;color:var(--green);font-weight:600;}
+
+    /* ── USE TEMPLATE MODAL ── */
+    .similar-client-badge{display:inline-flex;align-items:center;gap:6px;background:#fff3e0;border:1px solid #ffcc80;border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:600;color:#e65100;margin-bottom:6px;width:100%;cursor:pointer;transition:.15s;}
+    .similar-client-badge:hover{background:#ffe0b2;border-color:#ffa726;}
+    .similar-client-badge i{color:#fd7e14;}
+
+    /* SAVE INDICATOR on cards */
+    .saved-indicator{display:none;position:absolute;inset:0;border-radius:14px;background:rgba(40,167,69,.08);border:2px solid var(--green);pointer-events:none;}
+
+    /* ── TOAST ── */
+    .wf-toast{position:fixed;bottom:24px;right:24px;z-index:9999;color:#fff;border-radius:10px;padding:12px 20px;font-size:.87rem;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.18);display:flex;align-items:center;gap:10px;animation:fadeUp .3s ease;max-width:360px;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+    .section-pill{display:inline-block;background:var(--green-light);color:var(--green);border-radius:20px;padding:2px 10px;font-size:.72rem;font-weight:700;letter-spacing:.3px;margin-bottom:10px;}
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- Navbar -->
+  <nav class="main-header navbar navbar-expand navbar-dark">
+    <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" data-widget="pushmenu" href="#"><i class="fas fa-bars"></i></a></li></ul>
+    <a href="dashboard.html" class="navbar-brand ml-2"><i class="fas fa-project-diagram mr-2"></i>Work Flow Management</a>
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item"><a class="nav-link btn-create mr-3" href="#" data-toggle="modal" data-target="#addTemplateModal"><i class="fas fa-plus mr-1"></i>Create</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#"><i class="fas fa-user-circle mr-1"></i> My Account</a>
+        <div class="dropdown-menu dropdown-menu-right">
+          <a class="dropdown-item" href="#"><i class="fas fa-user mr-2"></i>Profile</a>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item text-danger" href="#"><i class="fas fa-sign-out-alt mr-2"></i>Logout</a>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <a href="dashboard.html" class="brand-link"><span class="brand-text ml-3"><i class="fas fa-project-diagram mr-2 text-success"></i>WF Manage</span></a>
+    <div class="sidebar">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+          <li class="nav-item has-treeview menu-open">
+            <a href="#" class="nav-link active"><i class="nav-icon fas fa-project-diagram"></i><p>Workflow <i class="right fas fa-angle-left"></i></p></a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item"><a href="projects.html" class="nav-link"><i class="fas fa-folder-open nav-icon"></i><p>Projects</p></a></li>
+              <li class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-tasks nav-icon"></i><p>Tasks</p></a></li>
+              <li class="nav-item"><a href="templates.html" class="nav-link active"><i class="fas fa-copy nav-icon"></i><p>Templates</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-concierge-bell nav-icon"></i><p>Services</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-tools nav-icon"></i><p>Project Services</p></a></li>
+            </ul>
+          </li>
+          <li class="nav-item has-treeview">
+            <a href="#" class="nav-link"><i class="nav-icon fas fa-users"></i><p>Clients <i class="right fas fa-angle-left"></i></p></a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item"><a href="accounts.html" class="nav-link"><i class="fas fa-building nav-icon"></i><p>Accounts</p></a></li>
+              <li class="nav-item"><a href="contacts.html" class="nav-link"><i class="fas fa-address-book nav-icon"></i><p>Contacts</p></a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Content -->
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2 align-items-center">
+          <div class="col-sm-6">
+            <h1 class="m-0" style="font-size:1.3rem;font-weight:800;color:var(--text);">Templates</h1>
+            <small class="text-muted">Reusable workflow templates — saved per client for quick reuse</small>
+          </div>
+          <div class="col-sm-6"><ol class="breadcrumb float-sm-right"><li class="breadcrumb-item"><a href="dashboard.html">Home</a></li><li class="breadcrumb-item active">Templates</li></ol></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+
+        <!-- KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-chip kc-all"><div class="kico"><i class="fas fa-copy"></i></div><div><div class="knum" id="kpi-total">0</div><div class="klbl">Total Templates</div></div></div>
+          <div class="kpi-chip kc-tax"><div class="kico"><i class="fas fa-file-alt"></i></div><div><div class="knum" id="kpi-tax">0</div><div class="klbl">Tax Templates</div></div></div>
+          <div class="kpi-chip kc-ins"><div class="kico"><i class="fas fa-shield-alt"></i></div><div><div class="knum" id="kpi-ins">0</div><div class="klbl">Insurance</div></div></div>
+          <div class="kpi-chip kc-used"><div class="kico"><i class="fas fa-check-circle"></i></div><div><div class="knum" id="kpi-used">0</div><div class="klbl">Times Used</div></div></div>
+          <div class="kpi-chip kc-clients"><div class="kico"><i class="fas fa-building"></i></div><div><div class="knum" id="kpi-clients">0</div><div class="klbl">Clients Linked</div></div></div>
+        </div>
+
+        <!-- Filters + Controls -->
+        <div class="filters-bar">
+          <input type="text" id="searchInput" placeholder="Search templates…" oninput="applyFilters()">
+          <select id="filterCat" onchange="applyFilters()" style="width:140px">
+            <option value="">All Categories</option>
+            <option>Tax</option><option>Insurance</option><option>POS</option><option>CRA</option><option>Other</option>
+          </select>
+          <select id="filterClient" onchange="applyFilters()" style="width:200px">
+            <option value="">All Clients</option>
+          </select>
+          <button class="btn btn-sm btn-link text-danger" onclick="clearFilters()"><i class="fas fa-times mr-1"></i>Clear</button>
+          <div class="ml-auto d-flex view-toggle" style="gap:6px;">
+            <button class="btn btn-sm btn-outline-secondary active" id="btnGrid" onclick="setView('grid')"><i class="fas fa-th-large mr-1"></i>Cards</button>
+            <button class="btn btn-sm btn-outline-secondary" id="btnList" onclick="setView('list')"><i class="fas fa-list mr-1"></i>List</button>
+            <button class="btn btn-sm btn-success ml-2" data-toggle="modal" data-target="#addTemplateModal"><i class="fas fa-plus mr-1"></i>New Template</button>
+          </div>
+        </div>
+
+        <!-- GRID VIEW -->
+        <div id="gridView">
+          <div class="template-grid" id="templateGrid"></div>
+          <div id="gridEmpty" class="no-results" style="display:none;"><i class="fas fa-search"></i>No templates match your filters.</div>
+        </div>
+
+        <!-- LIST VIEW -->
+        <div id="listView" style="display:none;">
+          <div class="card">
+            <div class="card-body p-0">
+              <table class="table table-hover mb-0">
+                <thead><tr><th>#</th><th>Template Name</th><th>Category</th><th>Tasks</th><th>Times Used</th><th>Last Used</th><th>Clients</th><th>Actions</th></tr></thead>
+                <tbody id="templateListTbody"></tbody>
+              </table>
+            </div>
+            <div class="card-footer"><small class="text-muted" id="listInfo"></small></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer">Copyrights &copy;Bright Technologies 2011, 2025, Build 1.1.2.20250318. All Rights Reserved | <a href="#" class="text-secondary ml-2">Contact Us</a></footer>
+</div>
+
+<!-- ══ TEMPLATE DETAIL / EDIT MODAL ══ -->
+<div class="modal fade" id="templateDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="detail-modal-title"><i class="fas fa-copy mr-2"></i>Template Detail</h5>
+        <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3" id="detailTabs">
+          <li class="nav-item"><a class="nav-link active" href="#dt-tasks" data-toggle="tab">Tasks</a></li>
+          <li class="nav-item"><a class="nav-link" href="#dt-history" data-toggle="tab"><i class="fas fa-history mr-1"></i>Client Usage History</a></li>
+        </ul>
+        <div class="tab-content">
+
+          <!-- Tasks tab -->
+          <div class="tab-pane active" id="dt-tasks">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <span class="badge-cat" id="detail-cat-badge">—</span>
+                <span class="badge-tasks ml-2" id="detail-task-count">0 tasks</span>
+              </div>
+              <button class="btn btn-success btn-sm" onclick="openUseTemplateModal()">
+                <i class="fas fa-play mr-1"></i>Use This Template
+              </button>
+            </div>
+            <div id="detail-tasks-list"></div>
+            <!-- Add task to template -->
+            <div class="d-flex mt-3" style="gap:8px;">
+              <input type="text" class="form-control form-control-sm" id="newTaskInput" placeholder="Add task to template…" style="flex:1;">
+              <select class="form-control form-control-sm" id="newTaskAssignee" style="width:150px;">
+                <option value="">Assignee (optional)</option>
+                <option>syed shiraz</option><option>Admin</option><option>John Doe</option><option>Jane Smith</option>
+              </select>
+              <button class="btn btn-outline-success btn-sm" onclick="addTaskToTemplate()"><i class="fas fa-plus mr-1"></i>Add</button>
+            </div>
+          </div>
+
+          <!-- History tab -->
+          <div class="tab-pane" id="dt-history">
+            <div class="section-pill"><i class="fas fa-history mr-1"></i>Usage History</div>
+            <p class="text-muted small mb-3">Every time this template was used to create a project — saved permanently.</p>
+            <div id="detail-history-list"></div>
+          </div>
+
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+        <button class="btn btn-primary btn-sm" onclick="saveTemplateEdits()"><i class="fas fa-save mr-1"></i>Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ USE TEMPLATE MODAL ══ -->
+<div class="modal fade" id="useTemplateModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-play mr-2"></i>Use Template</h5>
+        <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Similar clients that used this template before -->
+        <div id="similar-clients-section" style="display:none;">
+          <div class="section-pill mb-2"><i class="fas fa-lightbulb mr-1"></i>Previously used with</div>
+          <p class="text-muted small mb-2">This template was saved for these clients. Click to pre-fill:</p>
+          <div id="similar-clients-list"></div>
+          <hr>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Project Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="use-proj-name" placeholder="e.g. HST - Q4 2025">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Client <span class="text-danger">*</span></label>
+          <select class="form-control" id="use-client">
+            <option value="">— Select Client —</option>
+            <option>1001151701 ONTARIO INC</option>
+            <option>Hasty Market</option>
+            <option>A AND LS ROYAL SCOOP</option>
+            <option>Saad Logistics Inc.</option>
+            <option>LIMO BOYS INC</option>
+            <option>9124993 Canada Inc</option>
+            <option>Green Leaf Fine Food Inc</option>
+            <option>Blue Sky Ventures Ltd.</option>
+            <option>Northern Star Bakery Inc</option>
+            <option>Maple Ridge Consulting</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="use-start">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Due Date</label>
+            <input type="date" class="form-control" id="use-due">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Assignee</label>
+          <select class="form-control" id="use-assignee">
+            <option>syed shiraz</option><option>Admin</option><option>John Doe</option><option>Jane Smith</option>
+          </select>
+        </div>
+
+        <!-- Tasks preview -->
+        <div class="section-pill mb-2"><i class="fas fa-tasks mr-1"></i>Tasks from template</div>
+        <div id="use-tasks-preview" style="background:#f8f9fa;border-radius:8px;padding:10px;font-size:.82rem;max-height:160px;overflow-y:auto;"></div>
+
+        <!-- Save as new template option -->
+        <div class="mt-3 p-3" style="background:#f0fdf4;border-radius:8px;border:1px solid #c3e6cb;">
+          <div class="d-flex align-items-center" style="gap:10px;">
+            <input type="checkbox" id="saveAsNewTpl" style="width:16px;height:16px;accent-color:var(--green);">
+            <label for="saveAsNewTpl" class="mb-0" style="font-size:.85rem;font-weight:600;cursor:pointer;">
+              <i class="fas fa-bookmark mr-1 text-success"></i>Save as a new template variant for this client
+            </label>
+          </div>
+          <small class="text-muted mt-1 d-block" style="padding-left:26px;">Creates a copy of this template saved with the client's name for quick reuse.</small>
+          <div id="newTplNameWrap" style="display:none;padding-left:26px;margin-top:8px;">
+            <input type="text" class="form-control form-control-sm" id="newTplName" placeholder="New template name…">
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button class="btn btn-success" onclick="confirmUseTemplate()"><i class="fas fa-check mr-1"></i>Create Project</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD TEMPLATE MODAL ══ -->
+<div class="modal fade" id="addTemplateModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addTplTitle"><i class="fas fa-plus-circle mr-2"></i>New Template</h5>
+        <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-tpl-id">
+        <div class="mb-3">
+          <label class="form-label">Template Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="tpl-name-input" placeholder="e.g. HST Filing 2026">
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Category</label>
+            <select class="form-control" id="tpl-cat-input">
+              <option>Tax</option><option>Insurance</option><option>POS</option><option>CRA</option><option>Other</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Link to Client (optional)</label>
+            <select class="form-control" id="tpl-client-input">
+              <option value="">— General template —</option>
+              <option>1001151701 ONTARIO INC</option>
+              <option>Hasty Market</option>
+              <option>A AND LS ROYAL SCOOP</option>
+              <option>Saad Logistics Inc.</option>
+              <option>LIMO BOYS INC</option>
+              <option>9124993 Canada Inc</option>
+              <option>Green Leaf Fine Food Inc</option>
+              <option>Blue Sky Ventures Ltd.</option>
+              <option>Northern Star Bakery Inc</option>
+              <option>Maple Ridge Consulting</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" rows="2" id="tpl-desc-input" placeholder="What this template covers…"></textarea>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Tasks <small class="text-muted">(add one per line, or use + button)</small></label>
+          <div id="tpl-tasks-builder"></div>
+          <div class="d-flex mt-2" style="gap:6px;">
+            <input type="text" class="form-control form-control-sm" id="tplTaskInput" placeholder="Task name…" style="flex:1;">
+            <select class="form-control form-control-sm" id="tplTaskAssignee" style="width:145px;">
+              <option value="">Assignee</option>
+              <option>syed shiraz</option><option>Admin</option><option>John Doe</option><option>Jane Smith</option>
+            </select>
+            <button class="btn btn-outline-success btn-sm" onclick="addBuilderTask()"><i class="fas fa-plus"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button class="btn btn-success" onclick="saveTemplate()"><i class="fas fa-save mr-1"></i>Save Template</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════
+   STORAGE LAYER — localStorage persists across sessions
+   Key: wf_templates
+   ═══════════════════════════════════════════════ */
+
+const STORAGE_KEY = 'wf_templates';
+
+function loadTemplatesFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+function saveTemplatesToStorage(templates) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(templates));
+  } catch(e) { console.error('Storage error', e); }
+}
+
+/* ═══════════════════════════════════════════════
+   DEFAULT TEMPLATES (seeded once)
+   ═══════════════════════════════════════════════ */
+
+const DEFAULT_TEMPLATES = [
+  { id:'tpl1', name:'HST', category:'Tax', description:'Harmonized Sales Tax filing workflow', color:'#28a745', icon:'fas fa-file-invoice-dollar',
+    tasks:[{id:'t1',name:'Gather Client Information',assignee:'syed shiraz'},{id:'t2',name:'Invoice Collection',assignee:''},{id:'t3',name:'Bank Statement Review',assignee:'Admin'},{id:'t4',name:'File HST Return',assignee:'syed shiraz'}],
+    usageHistory:[], createdAt:'2026-02-10', savedForClients:[] },
+  { id:'tpl2', name:'T2 - 2024-12-31', category:'Tax', description:'Corporate tax return', color:'#17a2b8', icon:'fas fa-file-alt',
+    tasks:[{id:'t1',name:'Collect Financial Statements',assignee:'Admin'},{id:'t2',name:'Prepare T2 Return',assignee:'syed shiraz'},{id:'t3',name:'File T2 with CRA',assignee:'syed shiraz'}],
+    usageHistory:[], createdAt:'2026-01-28', savedForClients:[] },
+  { id:'tpl3', name:'T1', category:'Tax', description:'Personal income tax return', color:'#17a2b8', icon:'fas fa-user',
+    tasks:[{id:'t1',name:'Gather T4/T5 Slips',assignee:''},{id:'t2',name:'Prepare T1 Return',assignee:'syed shiraz'},{id:'t3',name:'File and Confirm',assignee:'Admin'}],
+    usageHistory:[], createdAt:'2026-01-08', savedForClients:[] },
+  { id:'tpl4', name:'CRA Access', category:'CRA', description:'CRA My Account access setup', color:'#dc3545', icon:'fas fa-key',
+    tasks:[{id:'t1',name:'Verify Identity Documents',assignee:'Admin'},{id:'t2',name:'Register CRA My Account',assignee:'syed shiraz'}],
+    usageHistory:[], createdAt:'2025-12-20', savedForClients:[] },
+  { id:'tpl5', name:'POS Setup/Initialization', category:'POS', description:'Point of sale system setup', color:'#fd7e14', icon:'fas fa-cash-register',
+    tasks:[{id:'t1',name:'Site Survey',assignee:'syed shiraz'},{id:'t2',name:'Hardware Installation',assignee:'Admin'},{id:'t3',name:'Software Configuration',assignee:'Admin'},{id:'t4',name:'Staff Training',assignee:'syed shiraz'},{id:'t5',name:'Go Live Verification',assignee:'Admin'}],
+    usageHistory:[], createdAt:'2026-01-15', savedForClients:[] },
+  { id:'tpl6', name:'POS Operation', category:'POS', description:'Daily POS operations workflow', color:'#fd7e14', icon:'fas fa-desktop',
+    tasks:[{id:'t1',name:'Daily Reconciliation',assignee:''},{id:'t2',name:'Transaction Report Review',assignee:'Admin'},{id:'t3',name:'Issue Escalation',assignee:'syed shiraz'}],
+    usageHistory:[], createdAt:'2026-01-15', savedForClients:[] },
+  { id:'tpl7', name:'Home Insurance', category:'Insurance', description:'Home insurance processing workflow', color:'#6f42c1', icon:'fas fa-home',
+    tasks:[{id:'t1',name:'Gather Property Details',assignee:'syed shiraz'},{id:'t2',name:'Risk Assessment',assignee:'Admin'},{id:'t3',name:'Quote Comparison',assignee:'syed shiraz'},{id:'t4',name:'Policy Issuance',assignee:'Admin'}],
+    usageHistory:[], createdAt:'2025-12-10', savedForClients:[] },
+  { id:'tpl8', name:'Auto Insurance', category:'Insurance', description:'Vehicle insurance processing', color:'#6f42c1', icon:'fas fa-car',
+    tasks:[{id:'t1',name:'Vehicle Info Collection',assignee:'syed shiraz'},{id:'t2',name:'Driver History Check',assignee:'Admin'},{id:'t3',name:'Quote Comparison',assignee:'syed shiraz'},{id:'t4',name:'Policy Issuance',assignee:'Admin'}],
+    usageHistory:[], createdAt:'2025-12-10', savedForClients:[] },
+  { id:'tpl9', name:'Life (Term / Permanent) Insurance', category:'Insurance', description:'Life insurance policy handling', color:'#6f42c1', icon:'fas fa-heart',
+    tasks:[{id:'t1',name:'Client Needs Analysis',assignee:'syed shiraz'},{id:'t2',name:'Medical Questionnaire',assignee:''},{id:'t3',name:'Underwriting Review',assignee:'Admin'},{id:'t4',name:'Quote Presentation',assignee:'syed shiraz'},{id:'t5',name:'Policy Issuance & Delivery',assignee:'Admin'}],
+    usageHistory:[], createdAt:'2025-11-25', savedForClients:[] },
+  { id:'tpl10', name:'Critical Illness Insurance', category:'Insurance', description:'Critical illness coverage workflow', color:'#6f42c1', icon:'fas fa-shield-alt',
+    tasks:[{id:'t1',name:'Medical History Review',assignee:''},{id:'t2',name:'Coverage Assessment',assignee:'Admin'},{id:'t3',name:'Quote Preparation',assignee:'syed shiraz'},{id:'t4',name:'Policy Finalization',assignee:'Admin'}],
+    usageHistory:[], createdAt:'2025-11-25', savedForClients:[] }
+];
+
+/* ═══════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════ */
+
+let TEMPLATES = [];
+let filtered  = [];
+let currentView = 'grid';
+let activeDetailId = null;
+let builderTasks = [];
+
+/* ═══════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════ */
+
+$(function() {
+  // Load from localStorage or seed defaults
+  const stored = loadTemplatesFromStorage();
+  TEMPLATES = stored && stored.length ? stored : JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+  if (!stored) saveTemplatesToStorage(TEMPLATES); // persist defaults
+
+  populateClientFilter();
+  renderKpis();
+  applyFilters();
+
+  // Show new template name input when checkbox checked
+  $('#saveAsNewTpl').on('change', function() {
+    $('#newTplNameWrap').toggle(this.checked);
+  });
+
+  // Pre-fill template name when client selected in use-modal
+  $('#use-client').on('change', function() {
+    const tpl = TEMPLATES.find(t => t.id === activeDetailId);
+    if (tpl && this.value) {
+      const existing = $('#use-proj-name').val();
+      if (!existing) $('#use-proj-name').val(`${tpl.name} — ${this.value}`);
+    }
+  });
+
+  // Reset add-modal on hide
+  $('#addTemplateModal').on('hidden.bs.modal', resetAddModal);
+});
+
+/* ═══════════════════════════════════════════════
+   FILTER & SEARCH
+   ═══════════════════════════════════════════════ */
+
+function populateClientFilter() {
+  const clients = [...new Set(TEMPLATES.flatMap(t => t.savedForClients || []))].sort();
+  const sel = $('#filterClient'); sel.find('option:not(:first)').remove();
+  clients.forEach(c => sel.append(`<option>${c}</option>`));
+}
+
+function applyFilters() {
+  const q      = $('#searchInput').val().toLowerCase();
+  const cat    = $('#filterCat').val();
+  const client = $('#filterClient').val();
+
+  filtered = TEMPLATES.filter(t => {
+    const ms = !q || [t.name, t.category, t.description].some(v => (v||'').toLowerCase().includes(q));
+    const mc = !cat    || t.category === cat;
+    const ml = !client || (t.savedForClients||[]).includes(client);
+    return ms && mc && ml;
+  });
+
+  if (currentView === 'grid') renderGrid(); else renderList();
+}
+
+function clearFilters() {
+  $('#searchInput').val(''); $('#filterCat,#filterClient').val(''); applyFilters();
+}
+
+function setView(v) {
+  currentView = v;
+  if (v === 'grid') { $('#gridView').show(); $('#listView').hide(); $('#btnGrid').addClass('active'); $('#btnList').removeClass('active'); renderGrid(); }
+  else              { $('#gridView').hide(); $('#listView').show(); $('#btnList').addClass('active'); $('#btnGrid').removeClass('active'); renderList(); }
+}
+
+/* ═══════════════════════════════════════════════
+   KPIs
+   ═══════════════════════════════════════════════ */
+
+function renderKpis() {
+  $('#kpi-total').text(TEMPLATES.length);
+  $('#kpi-tax').text(TEMPLATES.filter(t => t.category === 'Tax').length);
+  $('#kpi-ins').text(TEMPLATES.filter(t => t.category === 'Insurance').length);
+  const totalUsed = TEMPLATES.reduce((s, t) => s + (t.usageHistory||[]).length, 0);
+  $('#kpi-used').text(totalUsed);
+  const allClients = [...new Set(TEMPLATES.flatMap(t => t.savedForClients||[]))];
+  $('#kpi-clients').text(allClients.length);
+}
+
+/* ═══════════════════════════════════════════════
+   GRID RENDER
+   ═══════════════════════════════════════════════ */
+
+function catBadgeCls(cat) {
+  const m = {Tax:'bc-tax',Insurance:'bc-insurance',POS:'bc-pos',CRA:'bc-cra'};
+  return m[cat] || 'bc-other';
+}
+
+function renderGrid() {
+  const grid = $('#templateGrid'); grid.empty();
+
+  if (!filtered.length) { $('#gridEmpty').show(); return; }
+  $('#gridEmpty').hide();
+
+  filtered.forEach(t => {
+    const useCnt  = (t.usageHistory||[]).length;
+    const clients = (t.savedForClients||[]);
+    const clientChips = clients.slice(0,2).map(c =>
+      `<span class="saved-chip"><i class="fas fa-building"></i>${c}</span>`
+    ).join('') + (clients.length > 2 ? `<span class="saved-chip">+${clients.length-2} more</span>` : '');
+
+    const card = $(`<div class="tpl-card" data-id="${t.id}" style="border-top-color:${t.color};">
+      <div class="use-count-badge ${useCnt===0?'zero':''}">${useCnt===0?'Unused':useCnt+'× used'}</div>
+      <div class="tpl-icon" style="background:${hexLight(t.color)};color:${t.color};"><i class="${t.icon}"></i></div>
+      <div class="tpl-name">${h(t.name)}</div>
+      <div class="tpl-meta">
+        <span class="badge-cat ${catBadgeCls(t.category)}">${t.category}</span>
+        <span class="badge-tasks">${t.tasks.length} tasks</span>
+      </div>
+      <div class="tpl-desc">${h(t.description||'')}</div>
+      ${clients.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${clientChips}</div>` : ''}
+      <div class="tpl-actions">
+        <button class="btn btn-xs btn-outline-success" onclick="openDetail('${t.id}')"><i class="fas fa-eye mr-1"></i>View</button>
+        <button class="btn btn-xs btn-success" onclick="quickUse('${t.id}')"><i class="fas fa-play mr-1"></i>Use</button>
+        <button class="btn btn-xs btn-outline-primary" onclick="openEdit('${t.id}')"><i class="fas fa-edit"></i></button>
+        <button class="act-btn danger ml-auto" onclick="deleteTemplate('${t.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`);
+
+    grid.append(card);
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   LIST RENDER
+   ═══════════════════════════════════════════════ */
+
+function renderList() {
+  const tbody = $('#templateListTbody'); tbody.empty();
+  if (!filtered.length) { tbody.html('<tr><td colspan="8" class="no-results"><i class="fas fa-search"></i>No templates found.</td></tr>'); return; }
+
+  filtered.forEach((t, i) => {
+    const useCnt  = (t.usageHistory||[]).length;
+    const lastUsed = useCnt ? fd(t.usageHistory[t.usageHistory.length-1].date) : '—';
+    const clients = (t.savedForClients||[]).join(', ') || '—';
+    tbody.append(`<tr>
+      <td class="text-muted">${i+1}</td>
+      <td><i class="${t.icon} mr-2" style="color:${t.color};"></i><strong>${h(t.name)}</strong></td>
+      <td><span class="badge-cat ${catBadgeCls(t.category)}">${t.category}</span></td>
+      <td>${t.tasks.length}</td>
+      <td><span class="${useCnt?'text-success font-weight-bold':'text-muted'}">${useCnt}</span></td>
+      <td>${lastUsed}</td>
+      <td style="font-size:.75rem;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${h(clients)}">${h(clients)}</td>
+      <td>
+        <button class="act-btn" onclick="openDetail('${t.id}')"><i class="fas fa-eye"></i></button>
+        <button class="act-btn" onclick="quickUse('${t.id}')"><i class="fas fa-play text-success"></i></button>
+        <button class="act-btn" onclick="openEdit('${t.id}')"><i class="fas fa-edit"></i></button>
+        <button class="act-btn danger" onclick="deleteTemplate('${t.id}')"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`);
+  });
+  $('#listInfo').text(`${filtered.length} of ${TEMPLATES.length} templates`);
+}
+
+/* ═══════════════════════════════════════════════
+   DETAIL MODAL
+   ═══════════════════════════════════════════════ */
+
+function openDetail(id) {
+  const tpl = TEMPLATES.find(t => t.id === id); if (!tpl) return;
+  activeDetailId = id;
+
+  $('#detail-modal-title').html(`<i class="${tpl.icon} mr-2" style="color:${tpl.color};"></i>${h(tpl.name)}`);
+  $(`#detail-cat-badge`).text(tpl.category).removeClass().addClass(`badge-cat ${catBadgeCls(tpl.category)}`);
+  $('#detail-task-count').text(`${tpl.tasks.length} tasks`);
+
+  // Tasks list
+  renderDetailTasks(tpl);
+
+  // History tab
+  renderUsageHistory(tpl);
+
+  $('#templateDetailModal').modal('show');
+}
+
+function renderDetailTasks(tpl) {
+  const list = $('#detail-tasks-list'); list.empty();
+  if (!tpl.tasks.length) { list.html('<p class="text-muted">No tasks yet. Add one below.</p>'); return; }
+  tpl.tasks.forEach((task, i) => {
+    list.append(`<div class="task-row-edit">
+      <div class="task-num">${i+1}</div>
+      <div class="task-name-edit">${h(task.name)}</div>
+      <div class="task-assignee">${task.assignee ? '<i class="fas fa-user mr-1"></i>'+h(task.assignee) : '<span class="text-muted">Unassigned</span>'}</div>
+      <button class="act-btn danger ml-2" onclick="removeTaskFromTemplate('${tpl.id}','${task.id}')"><i class="fas fa-times"></i></button>
+    </div>`);
+  });
+}
+
+function renderUsageHistory(tpl) {
+  const list = $('#detail-history-list'); list.empty();
+  const history = tpl.usageHistory || [];
+  if (!history.length) {
+    list.html('<div class="text-center text-muted py-4"><i class="fas fa-clock fa-2x mb-2 d-block" style="color:#e9ecef;"></i>Not used yet. Use this template to create a project.</div>');
+    return;
+  }
+  [...history].reverse().forEach(u => {
+    list.append(`<div class="usage-item">
+      <div>
+        <div class="ui-client"><i class="fas fa-building mr-2 text-success"></i>${h(u.client)}</div>
+        <div class="ui-proj"><i class="fas fa-folder-open mr-1"></i>${h(u.projectName)}</div>
+      </div>
+      <div class="text-right">
+        <div class="ui-date">${fd(u.date)}</div>
+        <small class="text-muted">${h(u.assignee||'—')}</small>
+      </div>
+    </div>`);
+  });
+}
+
+function addTaskToTemplate() {
+  const name = $('#newTaskInput').val().trim(); if (!name) return;
+  const assignee = $('#newTaskAssignee').val();
+  const tpl = TEMPLATES.find(t => t.id === activeDetailId); if (!tpl) return;
+  tpl.tasks.push({ id: 't_'+Date.now(), name, assignee });
+  saveTemplatesToStorage(TEMPLATES);
+  renderDetailTasks(tpl);
+  $('#detail-task-count').text(`${tpl.tasks.length} tasks`);
+  $('#newTaskInput').val('');
+  applyFilters(); renderKpis();
+  showToast('Task added to template.');
+}
+
+function removeTaskFromTemplate(tplId, taskId) {
+  const tpl = TEMPLATES.find(t => t.id === tplId); if (!tpl) return;
+  tpl.tasks = tpl.tasks.filter(t => t.id !== taskId);
+  saveTemplatesToStorage(TEMPLATES);
+  renderDetailTasks(tpl);
+  $('#detail-task-count').text(`${tpl.tasks.length} tasks`);
+  applyFilters(); renderKpis();
+}
+
+function saveTemplateEdits() {
+  saveTemplatesToStorage(TEMPLATES);
+  applyFilters(); renderKpis();
+  $('#templateDetailModal').modal('hide');
+  showToast('Template saved successfully.');
+}
+
+/* ═══════════════════════════════════════════════
+   USE TEMPLATE MODAL
+   ═══════════════════════════════════════════════ */
+
+function quickUse(id) {
+  activeDetailId = id;
+  openUseTemplateModal();
+}
+
+function openUseTemplateModal() {
+  const tpl = TEMPLATES.find(t => t.id === activeDetailId); if (!tpl) return;
+
+  // Pre-fill project name
+  $('#use-proj-name').val(tpl.name + ' — ' + new Date().getFullYear());
+  $('#use-start').val(new Date().toISOString().split('T')[0]);
+  $('#use-client').val('');
+  $('#saveAsNewTpl').prop('checked', false);
+  $('#newTplNameWrap').hide();
+  $('#newTplName').val('');
+
+  // Show previously used clients as suggestions
+  const prevClients = [...new Set((tpl.usageHistory||[]).map(u => u.client))];
+  if (prevClients.length) {
+    $('#similar-clients-section').show();
+    const list = $('#similar-clients-list'); list.empty();
+    prevClients.forEach(c => {
+      const lastUse = [...tpl.usageHistory].reverse().find(u => u.client === c);
+      list.append(`<div class="similar-client-badge" onclick="prefillClient('${h(c)}')">
+        <i class="fas fa-building"></i>
+        <span>${h(c)}</span>
+        <small class="ml-auto text-muted">Last used: ${fd(lastUse?.date)}</small>
+        <i class="fas fa-arrow-right ml-1" style="font-size:.65rem;"></i>
+      </div>`);
+    });
+  } else {
+    $('#similar-clients-section').hide();
+  }
+
+  // Tasks preview
+  const preview = $('#use-tasks-preview'); preview.empty();
+  tpl.tasks.forEach((task, i) => {
+    preview.append(`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;${i<tpl.tasks.length-1?'border-bottom:1px solid #e9ecef;':''}">
+      <span style="background:#28a745;color:#fff;width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;flex-shrink:0;">${i+1}</span>
+      <span style="flex:1;font-weight:500;">${h(task.name)}</span>
+      <span style="font-size:.72rem;color:#888;">${task.assignee||'Unassigned'}</span>
+    </div>`);
+  });
+
+  // New template name suggestion
+  $('#newTplName').val(tpl.name + ' (Client Variant)');
+
+  if (typeof $ !== 'undefined') {
+    $('#templateDetailModal').modal('hide');
+    setTimeout(() => $('#useTemplateModal').modal('show'), 300);
+  }
+}
+
+function prefillClient(clientName) {
+  $('#use-client').val(clientName);
+  const tpl = TEMPLATES.find(t => t.id === activeDetailId);
+  if (tpl) $('#use-proj-name').val(`${tpl.name} — ${clientName}`);
+}
+
+function confirmUseTemplate() {
+  const projName = $('#use-proj-name').val().trim();
+  const client   = $('#use-client').val();
+  if (!projName) { flashInvalid('#use-proj-name'); return; }
+  if (!client)   { flashInvalid('#use-client'); return; }
+
+  const tpl      = TEMPLATES.find(t => t.id === activeDetailId); if (!tpl) return;
+  const assignee = $('#use-assignee').val();
+  const start    = $('#use-start').val();
+  const due      = $('#use-due').val();
+
+  // ── SAVE USAGE HISTORY ──
+  const usageEntry = {
+    projectName: projName,
+    client,
+    assignee,
+    date: new Date().toISOString().split('T')[0],
+    startDate: start,
+    dueDate: due
+  };
+  tpl.usageHistory = tpl.usageHistory || [];
+  tpl.usageHistory.push(usageEntry);
+
+  // ── SAVE CLIENT TO savedForClients ──
+  tpl.savedForClients = tpl.savedForClients || [];
+  if (!tpl.savedForClients.includes(client)) tpl.savedForClients.push(client);
+
+  // ── OPTIONALLY SAVE AS NEW TEMPLATE ──
+  if ($('#saveAsNewTpl').is(':checked')) {
+    const newName = $('#newTplName').val().trim() || `${tpl.name} (${client})`;
+    const newTpl  = JSON.parse(JSON.stringify(tpl));
+    newTpl.id     = 'tpl_' + Date.now();
+    newTpl.name   = newName;
+    newTpl.savedForClients = [client];
+    newTpl.usageHistory    = [usageEntry];
+    newTpl.createdAt       = new Date().toISOString().split('T')[0];
+    TEMPLATES.push(newTpl);
+    showToast(`New template "${newName}" saved!`, 'success');
+  }
+
+  saveTemplatesToStorage(TEMPLATES);
+  renderKpis(); applyFilters(); populateClientFilter();
+
+  $('#useTemplateModal').modal('hide');
+  showToast(`Project "${projName}" created from template for ${client} ✓`);
+}
+
+/* ═══════════════════════════════════════════════
+   ADD / EDIT TEMPLATE
+   ═══════════════════════════════════════════════ */
+
+let builderTaskList = [];
+
+function addBuilderTask() {
+  const name = $('#tplTaskInput').val().trim(); if (!name) return;
+  const assignee = $('#tplTaskAssignee').val();
+  builderTaskList.push({ id: 't_'+Date.now(), name, assignee });
+  renderBuilderTasks();
+  $('#tplTaskInput').val('');
+}
+
+function renderBuilderTasks() {
+  const wrap = $('#tpl-tasks-builder'); wrap.empty();
+  builderTaskList.forEach((t, i) => {
+    wrap.append(`<div class="task-row-edit mb-1">
+      <div class="task-num">${i+1}</div>
+      <div class="task-name-edit">${h(t.name)}</div>
+      <div class="task-assignee">${t.assignee||'Unassigned'}</div>
+      <button class="act-btn danger ml-2" onclick="removeBuilderTask(${i})"><i class="fas fa-times"></i></button>
+    </div>`);
+  });
+}
+
+function removeBuilderTask(idx) {
+  builderTaskList.splice(idx, 1); renderBuilderTasks();
+}
+
+function saveTemplate() {
+  const name = $('#tpl-name-input').val().trim();
+  if (!name) { flashInvalid('#tpl-name-input'); return; }
+
+  const editId  = $('#edit-tpl-id').val();
+  const cat     = $('#tpl-cat-input').val();
+  const client  = $('#tpl-client-input').val();
+  const desc    = $('#tpl-desc-input').val().trim();
+
+  // Color & icon by category
+  const catMeta = {
+    Tax:{color:'#17a2b8',icon:'fas fa-file-alt'},
+    Insurance:{color:'#6f42c1',icon:'fas fa-shield-alt'},
+    POS:{color:'#fd7e14',icon:'fas fa-cash-register'},
+    CRA:{color:'#dc3545',icon:'fas fa-key'},
+    Other:{color:'#28a745',icon:'fas fa-copy'}
+  };
+  const meta = catMeta[cat] || catMeta['Other'];
+
+  if (editId) {
+    // Edit existing
+    const tpl = TEMPLATES.find(t => t.id === editId); if (!tpl) return;
+    tpl.name        = name;
+    tpl.category    = cat;
+    tpl.description = desc;
+    if (builderTaskList.length) tpl.tasks = builderTaskList;
+    if (client && !tpl.savedForClients.includes(client)) tpl.savedForClients.push(client);
+    showToast(`Template "${name}" updated.`);
+  } else {
+    // Create new
+    const newTpl = {
+      id: 'tpl_'+Date.now(), name, category: cat, description: desc,
+      color: meta.color, icon: meta.icon,
+      tasks: builderTaskList,
+      usageHistory: [], createdAt: new Date().toISOString().split('T')[0],
+      savedForClients: client ? [client] : []
+    };
+    TEMPLATES.push(newTpl);
+    showToast(`Template "${name}" created!`);
+  }
+
+  saveTemplatesToStorage(TEMPLATES);
+  renderKpis(); applyFilters(); populateClientFilter();
+  $('#addTemplateModal').modal('hide');
+}
+
+function openEdit(id) {
+  const tpl = TEMPLATES.find(t => t.id === id); if (!tpl) return;
+  activeDetailId = id;
+  $('#addTplTitle').html('<i class="fas fa-edit mr-2"></i>Edit Template');
+  $('#edit-tpl-id').val(tpl.id);
+  $('#tpl-name-input').val(tpl.name);
+  $('#tpl-cat-input').val(tpl.category);
+  $('#tpl-client-input').val(tpl.savedForClients?.[0] || '');
+  $('#tpl-desc-input').val(tpl.description);
+  builderTaskList = JSON.parse(JSON.stringify(tpl.tasks));
+  renderBuilderTasks();
+  $('#addTemplateModal').modal('show');
+}
+
+function resetAddModal() {
+  $('#addTplTitle').html('<i class="fas fa-plus-circle mr-2"></i>New Template');
+  $('#edit-tpl-id,#tpl-name-input,#tpl-desc-input').val('');
+  $('#tpl-cat-input').val('Tax'); $('#tpl-client-input').val('');
+  builderTaskList = []; renderBuilderTasks();
+}
+
+/* ═══════════════════════════════════════════════
+   DELETE
+   ═══════════════════════════════════════════════ */
+
+function deleteTemplate(id) {
+  const tpl = TEMPLATES.find(t => t.id === id); if (!tpl) return;
+  if (!confirm(`Delete template "${tpl.name}"? This cannot be undone.`)) return;
+  TEMPLATES = TEMPLATES.filter(t => t.id !== id);
+  saveTemplatesToStorage(TEMPLATES);
+  renderKpis(); applyFilters(); populateClientFilter();
+  showToast(`"${tpl.name}" deleted.`, 'danger');
+}
+
+/* ═══════════════════════════════════════════════
+   HELPERS
+   ═══════════════════════════════════════════════ */
+
+function fd(str) {
+  if (!str) return '—';
+  const d = new Date(str+'T00:00:00');
+  return isNaN(d) ? str : d.toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'});
+}
+
+function h(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function hexLight(hex) {
+  try {
+    const hx = hex.replace('#','');
+    if (hx.length !== 6) return '#e8f5e9';
+    const r=parseInt(hx.slice(0,2),16),g=parseInt(hx.slice(2,4),16),b=parseInt(hx.slice(4,6),16);
+    return `rgb(${Math.round(r*.1+255*.9)},${Math.round(g*.1+255*.9)},${Math.round(b*.1+255*.9)})`;
+  } catch { return '#e8f5e9'; }
+}
+
+function flashInvalid(sel) {
+  $(sel).addClass('is-invalid');
+  setTimeout(() => $(sel).removeClass('is-invalid'), 2000);
+}
+
+function showToast(msg, type='success') {
+  const bg = {success:'#28a745',danger:'#dc3545',info:'#17a2b8',warning:'#fd7e14'}[type] || '#28a745';
+  const ic = {success:'check-circle',danger:'trash-alt',info:'info-circle',warning:'exclamation-triangle'}[type];
+  const t  = $(`<div class="wf-toast" style="background:${bg};"><i class="fas fa-${ic}"></i>${msg}</div>`);
+  $('body').append(t);
+  setTimeout(() => t.css({opacity:0,transform:'translateY(12px)',transition:'.35s'}).delay(350).queue(()=>t.remove()), 3500);
+}
+</script>
+</body>
+</html>

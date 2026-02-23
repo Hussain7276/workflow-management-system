@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WorkFlow Management – Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--brand-dark:#1a1d23;--green:#28a745;--sidebar-bg:#1e2230;--sidebar-link:#adb5bd;}
+    body{font-family:'DM Sans',sans-serif;background:#f0f2f5;}
+    .main-header.navbar{background:var(--brand-dark)!important;border-bottom:2px solid #2d3142;}
+    .navbar-brand{font-weight:700;font-size:1.15rem;color:#fff!important;}
+    .main-sidebar{background:var(--sidebar-bg)!important;}
+    .sidebar .nav-link{color:var(--sidebar-link)!important;font-weight:500;}
+    .sidebar .nav-link.active,.sidebar .nav-link:hover{color:#fff!important;background:rgba(255,255,255,.07)!important;border-radius:6px;}
+    .brand-link{background:#161924!important;border-bottom:1px solid #2d3142!important;}
+    .brand-link .brand-text{color:#fff!important;font-weight:700;}
+    .main-footer{background:var(--brand-dark);color:#6c757d;font-size:.78rem;text-align:center;padding:14px;}
+    .card{border:none;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.07);}
+    .card-header{background:#fff;border-bottom:1px solid #f0f0f0;border-radius:14px 14px 0 0!important;padding:14px 20px;}
+    .card-title{font-weight:700;font-size:.95rem;color:#1e2230;}
+    .btn-create{background:#28a745;color:#fff;border-radius:8px;font-weight:600;font-size:.85rem;padding:7px 16px;border:none;}
+    .btn-create:hover{background:#219a38;color:#fff;}
+
+    /* KPI Cards */
+    .kpi-card{border:none;border-radius:16px;padding:22px 24px;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.14);position:relative;overflow:hidden;transition:.25s;}
+    .kpi-card:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(0,0,0,.18);}
+    .kpi-card .bg-icon{font-size:4rem;opacity:.12;position:absolute;right:12px;bottom:4px;}
+    .kpi-card .kpi-label{font-size:.75rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;opacity:.85;}
+    .kpi-card .kpi-value{font-size:2.2rem;font-weight:800;line-height:1.15;margin:6px 0 2px;}
+    .kpi-card .kpi-sub{font-size:.78rem;opacity:.75;}
+    .kpi-card .kpi-trend{font-size:.72rem;font-weight:700;margin-top:8px;display:inline-block;background:rgba(255,255,255,.15);padding:2px 8px;border-radius:10px;}
+    .kpi-green{background:linear-gradient(135deg,#28a745,#20c965);}
+    .kpi-teal{background:linear-gradient(135deg,#17a2b8,#00c8e0);}
+    .kpi-orange{background:linear-gradient(135deg,#fd7e14,#ffb347);}
+    .kpi-red{background:linear-gradient(135deg,#dc3545,#ff6b6b);}
+
+    /* Stat mini-chips */
+    .stat-chip{display:inline-flex;align-items:center;gap:6px;background:#f8f9fa;border-radius:8px;padding:6px 12px;font-size:.78rem;font-weight:600;color:#3a3f50;}
+    .stat-chip .dot{width:8px;height:8px;border-radius:50%;}
+
+    /* Table */
+    .table thead th{background:#f8f9fa;font-weight:700;font-size:.73rem;letter-spacing:.5px;text-transform:uppercase;color:#6c757d;border-bottom:2px solid #e9ecef;padding:10px 14px;}
+    .table tbody td{vertical-align:middle;font-size:.85rem;color:#3a3f50;padding:9px 14px;}
+    .table tbody tr:hover td{background:#f0fdf4;}
+    .badge-status{padding:3px 11px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;}
+    .bs-open{background:#e8f5e9;color:#1b7e3a;}
+    .bs-inprog{background:#fff3cd;color:#856404;}
+    .bs-closed{background:#f0f0f0;color:#555;}
+    .bs-overdue{background:#fce4ec;color:#dc3545;}
+    .prog-mini{background:#e9ecef;border-radius:10px;height:5px;width:70px;display:inline-block;}
+    .prog-mini-fill{height:5px;border-radius:10px;background:#28a745;}
+
+    /* Activity */
+    .activity-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f5f5f5;}
+    .activity-item:last-child{border-bottom:none;}
+    .act-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.8rem;}
+    .act-green{background:#e8f5e9;color:#28a745;}
+    .act-blue{background:#e3f2fd;color:#1976d2;}
+    .act-orange{background:#fff3e0;color:#e65100;}
+    .act-red{background:#fce4ec;color:#dc3545;}
+    .act-text{font-size:.83rem;color:#555;line-height:1.5;}
+    .act-time{font-size:.72rem;color:#aaa;margin-top:2px;}
+
+    /* Quick stats row */
+    .quick-stats{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+    .qs-item{background:#fff;border-radius:10px;padding:12px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06);flex:1;min-width:120px;text-align:center;}
+    .qs-item .qs-num{font-size:1.4rem;font-weight:800;color:#1e2230;}
+    .qs-item .qs-lbl{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:#888;margin-top:2px;}
+    .qs-item.qs-green .qs-num{color:#28a745;}
+    .qs-item.qs-orange .qs-num{color:#fd7e14;}
+    .qs-item.qs-red .qs-num{color:#dc3545;}
+    .qs-item.qs-blue .qs-num{color:#17a2b8;}
+
+    /* Section label */
+    .sec-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#adb5bd;margin-bottom:10px;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .fade-up{animation:fadeUp .35s ease both;}
+    .du-1{animation-delay:.05s}.du-2{animation-delay:.1s}.du-3{animation-delay:.15s}.du-4{animation-delay:.2s}
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <nav class="main-header navbar navbar-expand navbar-dark">
+    <ul class="navbar-nav">
+      <li class="nav-item"><a class="nav-link" data-widget="pushmenu" href="#"><i class="fas fa-bars"></i></a></li>
+    </ul>
+    <a href="dashboard.html" class="navbar-brand ml-2"><i class="fas fa-project-diagram mr-2"></i>Work Flow Management</a>
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item"><a class="nav-link btn-create mr-3" href="projects.html"><i class="fas fa-plus mr-1"></i>Create</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#"><i class="fas fa-user-circle mr-1"></i> My Account</a>
+        <div class="dropdown-menu dropdown-menu-right">
+          <a class="dropdown-item" href="#"><i class="fas fa-user mr-2"></i>Profile</a>
+          <a class="dropdown-item" href="#"><i class="fas fa-cog mr-2"></i>Settings</a>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item text-danger" href="#"><i class="fas fa-sign-out-alt mr-2"></i>Logout</a>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <a href="dashboard.html" class="brand-link">
+      <span class="brand-text ml-3"><i class="fas fa-project-diagram mr-2 text-success"></i>WF Manage</span>
+    </a>
+    <div class="sidebar">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+          <li class="nav-item has-treeview menu-open">
+            <a href="#" class="nav-link active"><i class="nav-icon fas fa-project-diagram"></i><p>Workflow <i class="right fas fa-angle-left"></i></p></a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item"><a href="projects.html" class="nav-link"><i class="fas fa-folder-open nav-icon"></i><p>Projects</p></a></li>
+              <li class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-tasks nav-icon"></i><p>Tasks</p></a></li>
+              <li class="nav-item"><a href="templates.html" class="nav-link"><i class="fas fa-copy nav-icon"></i><p>Templates</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-concierge-bell nav-icon"></i><p>Services</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-tools nav-icon"></i><p>Project Services</p></a></li>
+            </ul>
+          </li>
+          <li class="nav-item has-treeview">
+            <a href="#" class="nav-link"><i class="nav-icon fas fa-users"></i><p>Clients <i class="right fas fa-angle-left"></i></p></a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item"><a href="accounts.html" class="nav-link"><i class="fas fa-building nav-icon"></i><p>Accounts</p></a></li>
+              <li class="nav-item"><a href="contacts.html" class="nav-link"><i class="fas fa-address-book nav-icon"></i><p>Contacts</p></a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2 align-items-center">
+          <div class="col-sm-6">
+            <h1 class="m-0" style="font-size:1.3rem;font-weight:800;color:#1e2230;">Dashboard</h1>
+            <small class="text-muted" id="greetingLine">Good morning</small>
+          </div>
+          <div class="col-sm-6"><ol class="breadcrumb float-sm-right"><li class="breadcrumb-item active">Home</li></ol></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+
+        <!-- KPI Row -->
+        <div class="row mb-4">
+          <div class="col-xl-3 col-md-6 mb-3"><div class="kpi-card kpi-green fade-up du-1"><div class="kpi-label">Total Projects</div><div class="kpi-value" id="kpi-total">0</div><div class="kpi-sub" id="kpi-total-sub">Loading...</div><div class="kpi-trend" id="kpi-open-trend">— Open</div><i class="fas fa-folder-open bg-icon"></i></div></div>
+          <div class="col-xl-3 col-md-6 mb-3"><div class="kpi-card kpi-teal fade-up du-2"><div class="kpi-label">Total Tasks</div><div class="kpi-value" id="kpi-tasks">0</div><div class="kpi-sub" id="kpi-tasks-sub">Loading...</div><div class="kpi-trend" id="kpi-tasks-trend">— Completed</div><i class="fas fa-tasks bg-icon"></i></div></div>
+          <div class="col-xl-3 col-md-6 mb-3"><div class="kpi-card kpi-orange fade-up du-3"><div class="kpi-label">Client Accounts</div><div class="kpi-value" id="kpi-clients">0</div><div class="kpi-sub">Active client relationships</div><div class="kpi-trend" id="kpi-contacts-trend">— Contacts</div><i class="fas fa-building bg-icon"></i></div></div>
+          <div class="col-xl-3 col-md-6 mb-3"><div class="kpi-card kpi-red fade-up du-4"><div class="kpi-label">Overdue</div><div class="kpi-value" id="kpi-overdue">0</div><div class="kpi-sub">Projects past due date</div><div class="kpi-trend" style="background:rgba(255,255,255,.25);">Requires attention</div><i class="fas fa-exclamation-triangle bg-icon"></i></div></div>
+        </div>
+
+        <!-- Quick stats strip -->
+        <div class="quick-stats" id="quickStats"></div>
+
+        <!-- Charts + Table -->
+        <div class="row mb-4">
+          <div class="col-lg-7 mb-3">
+            <div class="card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="card-title"><i class="fas fa-chart-bar mr-2 text-success"></i>Projects by Status</span>
+                <span class="badge badge-success">Live Data</span>
+              </div>
+              <div class="card-body">
+                <canvas id="barChart" height="130"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5 mb-3">
+            <div class="card h-100">
+              <div class="card-header">
+                <span class="card-title"><i class="fas fa-chart-pie mr-2 text-success"></i>Task Status Distribution</span>
+              </div>
+              <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                <canvas id="pieChart" style="max-height:180px;"></canvas>
+                <div class="d-flex gap-3 mt-3 flex-wrap justify-content-center" id="pieLegend"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Projects + Activity -->
+        <div class="row">
+          <div class="col-lg-8 mb-3">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="card-title"><i class="fas fa-folder-open mr-2 text-success"></i>Recent Projects</span>
+                <a href="projects.html" class="btn btn-sm btn-outline-success">View All</a>
+              </div>
+              <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Project</th><th>Client</th><th>Status</th><th>Progress</th><th>Due</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentProjectsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-3">
+            <div class="card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="card-title"><i class="fas fa-history mr-2 text-success"></i>Activity Log</span>
+                <span class="badge badge-light text-muted">Today</span>
+              </div>
+              <div class="card-body p-3" id="activityLog"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom row: Top clients + upcoming -->
+        <div class="row">
+          <div class="col-lg-6 mb-3">
+            <div class="card">
+              <div class="card-header"><span class="card-title"><i class="fas fa-building mr-2 text-success"></i>Top Clients by Projects</span></div>
+              <div class="card-body p-0">
+                <table class="table mb-0">
+                  <thead><tr><th>Client</th><th>Projects</th><th>Tasks</th><th>Completion</th></tr></thead>
+                  <tbody id="topClientsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 mb-3">
+            <div class="card">
+              <div class="card-header"><span class="card-title"><i class="fas fa-calendar-alt mr-2 text-success"></i>Upcoming Due Dates</span></div>
+              <div class="card-body p-0">
+                <table class="table mb-0">
+                  <thead><tr><th>Project</th><th>Due</th><th>Status</th></tr></thead>
+                  <tbody id="upcomingTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer">
+    Copyrights &copy;Bright Technologies 2011, 2025, Build 1.1.2.20250318. All Rights Reserved |
+    <a href="#" class="text-secondary ml-2">Contact Us</a> | <a href="#" class="text-secondary ml-2">Terms of Service</a>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+/* ─── SHARED DATA (mirrors projects.html) ─────── */
+const today = new Date(); today.setHours(0,0,0,0);
+
+const PROJECTS = [
+  {id:'p1',name:'ATM Placement',client:'Hasty Market',dba:'Hasty Market',assignee:'syed shiraz',recurring:'Not Recurring',service:'POS',start:'2024-06-06',due:'2039-01-01',
+   tasks:[{status:'Completed',subtasks:[{status:'Completed'}]},{status:'Completed',subtasks:[]}]},
+  {id:'p2',name:'ATM Placement',client:'A AND LS ROYAL SCOOP',dba:'A AND LS ROYAL SCOOP',assignee:'Admin',recurring:'Not Recurring',service:'POS',start:'2024-06-18',due:'2039-01-01',tasks:[]},
+  {id:'p3',name:'HST - 2025-09-01 to 2026-08-31',client:'Saad Logistics Inc.',dba:'—',assignee:'syed shiraz',recurring:'Quarterly',service:'HST Filing',start:'2025-09-01',due:'2026-11-30',
+   tasks:[{status:'Pending',subtasks:[{status:'Pending'},{status:'Pending'}]},{status:'Pending',subtasks:[]},{status:'Pending',subtasks:[]},{status:'Pending',subtasks:[]}]},
+  {id:'p4',name:'HST - 2025-09-01 to 2026-08-31',client:'LIMO BOYS INC',dba:'—',assignee:'syed shiraz',recurring:'Quarterly',service:'HST Filing',start:'2025-09-01',due:'2026-11-30',
+   tasks:[{status:'In Progress',subtasks:[{status:'Completed'}]},{status:'Pending',subtasks:[]}]},
+  {id:'p5',name:'HST - 2025-09-01 to 2026-08-31',client:'9124993 Canada Inc',dba:'Advance Pet',assignee:'Admin',recurring:'Quarterly',service:'HST Filing',start:'2025-09-01',due:'2026-11-30',
+   tasks:[{status:'In Progress',subtasks:[{status:'Completed'},{status:'In Progress'}]},{status:'Pending',subtasks:[]},{status:'Pending',subtasks:[]}]},
+  {id:'p6',name:'HST - 2025-08-26 to 2026-08-25',client:'Green Leaf Fine Food Inc',dba:'—',assignee:'syed shiraz',recurring:'Annually',service:'HST Filing',start:'2025-08-26',due:'2026-11-25',
+   tasks:[{status:'Pending',subtasks:[]},{status:'Pending',subtasks:[]}]},
+  {id:'p7',name:'T2 - 2025-12-31',client:'1001151701 ONTARIO INC',dba:'Pharma D',assignee:'Admin',recurring:'Annually',service:'Tax Return',start:'2025-12-31',due:'2025-12-31',
+   tasks:[{status:'Pending',subtasks:[{status:'Pending'},{status:'Pending'}]},{status:'Pending',subtasks:[]},{status:'Pending',subtasks:[]}]},
+  {id:'p8',name:'HST - 2025-10-01 to 2025-12-31',client:'1001151701 ONTARIO INC',dba:'Pharma D',assignee:'syed shiraz',recurring:'Quarterly',service:'HST Filing',start:'2025-10-01',due:'2025-12-31',
+   tasks:[{status:'Completed',subtasks:[{status:'Completed'}]},{status:'In Progress',subtasks:[]},{status:'Pending',subtasks:[]},{status:'Pending',subtasks:[]}]},
+  {id:'p9',name:'Home Insurance - Smith',client:'Hasty Market',dba:'Hasty Market',assignee:'Jane Smith',recurring:'Annually',service:'Insurance',start:'2026-01-01',due:'2026-03-31',
+   tasks:[{status:'In Progress',subtasks:[{status:'In Progress'},{status:'Pending'}]},{status:'Pending',subtasks:[]},{status:'Pending',subtasks:[]}]},
+  {id:'p10',name:'Auto Insurance - Limo Boys',client:'LIMO BOYS INC',dba:'—',assignee:'syed shiraz',recurring:'Annually',service:'Insurance',start:'2025-01-01',due:'2025-12-31',
+   tasks:[{status:'Completed',subtasks:[]},{status:'Completed',subtasks:[]},{status:'Completed',subtasks:[]},{status:'Completed',subtasks:[]}]}
+];
+
+const ACCOUNTS = [
+  {name:'1001151701 ONTARIO INC',type:'Organization',dba:'Pharma D',gst:'779792563',inception:'2025-10-30'},
+  {name:'Hasty Market',type:'Organization',dba:'Hasty Market',gst:'821445902',inception:'2018-06-15'},
+  {name:'A AND LS ROYAL SCOOP',type:'Organization',dba:'A AND LS ROYAL SCOOP',gst:'934021177',inception:'2020-03-22'},
+  {name:'Saad Logistics Inc.',type:'Organization',dba:'Saad Logistics',gst:'745891034',inception:'2019-09-01'},
+  {name:'LIMO BOYS INC',type:'Organization',dba:'Limo Boys',gst:'662349801',inception:'2017-11-14'},
+  {name:'9124993 Canada Inc',type:'Organization',dba:'Advance Pet',gst:'712003549',inception:'2021-05-07'},
+  {name:'Green Leaf Fine Food Inc',type:'Organization',dba:'Green Leaf',gst:'889123456',inception:'2022-08-26'},
+  {name:'Blue Sky Ventures Ltd.',type:'Individual',dba:'Blue Sky',gst:'554890123',inception:'2023-01-10'},
+  {name:'Northern Star Bakery Inc',type:'Organization',dba:'Northern Star',gst:'631256780',inception:'2020-04-18'},
+  {name:'Maple Ridge Consulting',type:'Individual',dba:'Maple Ridge',gst:'770044212',inception:'2016-07-30'}
+];
+
+const CONTACTS = [
+  {name:'Arjun Kumar',account:'1001151701 ONTARIO INC'},{name:'Sara Mitchell',account:'Hasty Market'},
+  {name:'Liam Robinson',account:'A AND LS ROYAL SCOOP'},{name:'Saad Ali',account:'Saad Logistics Inc.'},
+  {name:'Mike Brown',account:'LIMO BOYS INC'},{name:'James Patel',account:'9124993 Canada Inc'},
+  {name:'Emma Wang',account:'Green Leaf Fine Food Inc'},{name:'Tom Chen',account:'Blue Sky Ventures Ltd.'},
+  {name:'Natasha Baker',account:'Northern Star Bakery Inc'},{name:'Robert Fox',account:'Maple Ridge Consulting'}
+];
+
+const ACTIVITY = [
+  {type:'green',icon:'fa-plus',text:'<strong>Syed Shiraz</strong> created project <strong>HST - 2025-10-01</strong>',time:'Today, 10:45 AM'},
+  {type:'blue',icon:'fa-edit',text:'<strong>Admin</strong> updated client <strong>1001151701 ONTARIO INC</strong>',time:'Today, 09:12 AM'},
+  {type:'orange',icon:'fa-check',text:'<strong>Jane Smith</strong> completed task <strong>Site Survey</strong>',time:'Yesterday, 4:55 PM'},
+  {type:'green',icon:'fa-user-plus',text:'<strong>Admin</strong> added contact <strong>Emma Wang</strong>',time:'Feb 18, 2026'},
+  {type:'blue',icon:'fa-file-alt',text:'<strong>Syed Shiraz</strong> created template <strong>T2 - 2024-12-31</strong>',time:'Feb 17, 2026'},
+  {type:'red',icon:'fa-exclamation',text:'<strong>System</strong> flagged <strong>T2 - 2025-12-31</strong> as overdue',time:'Feb 16, 2026'}
+];
+
+/* ─── COMPUTE ─── */
+PROJECTS.forEach(p=>{
+  const d=new Date(p.due); d.setHours(0,0,0,0);
+  if(p.tasks.some(t=>t.status==='Completed')&&p.tasks.every(t=>t.status==='Completed')) p.status='Closed';
+  else if(p.tasks.some(t=>t.status==='In Progress')) p.status='In Progress';
+  else if(d<today) p.status='Overdue';
+  else p.status='Open';
+});
+
+const totalProj = PROJECTS.length;
+const openProj  = PROJECTS.filter(p=>p.status==='Open').length;
+const inprogProj = PROJECTS.filter(p=>p.status==='In Progress').length;
+const overdueProj = PROJECTS.filter(p=>p.status==='Overdue').length;
+const closedProj = PROJECTS.filter(p=>p.status==='Closed').length;
+
+const allTasks   = PROJECTS.flatMap(p=>p.tasks);
+const totalTasks = allTasks.length;
+const doneTasks  = allTasks.filter(t=>t.status==='Completed').length;
+const pendTasks  = allTasks.filter(t=>t.status==='Pending').length;
+const inprogTasks= allTasks.filter(t=>t.status==='In Progress').length;
+
+/* ─── RENDER KPIs ─── */
+$('#kpi-total').text(totalProj);
+$('#kpi-total-sub').text(`${closedProj} closed, ${inprogProj} in progress`);
+$('#kpi-open-trend').text(openProj+' Open');
+$('#kpi-tasks').text(totalTasks);
+$('#kpi-tasks-sub').text(`${pendTasks} pending, ${inprogTasks} in progress`);
+$('#kpi-tasks-trend').text(doneTasks+' Completed');
+$('#kpi-clients').text(ACCOUNTS.length);
+$('#kpi-contacts-trend').text(CONTACTS.length+' Contacts');
+$('#kpi-overdue').text(overdueProj);
+
+/* ─── QUICK STATS ─── */
+$('#quickStats').html([
+  {label:'Open Projects',num:openProj,cls:'qs-green'},
+  {label:'In Progress',num:inprogProj,cls:'qs-orange'},
+  {label:'Overdue',num:overdueProj,cls:'qs-red'},
+  {label:'Closed',num:closedProj,cls:''},
+  {label:'Total Tasks',num:totalTasks,cls:'qs-blue'},
+  {label:'Done Tasks',num:doneTasks,cls:'qs-green'},
+].map(s=>`<div class="qs-item ${s.cls}"><div class="qs-num">${s.num}</div><div class="qs-lbl">${s.label}</div></div>`).join(''));
+
+/* ─── CHARTS ─── */
+new Chart(document.getElementById('barChart'),{
+  type:'bar',
+  data:{
+    labels:['Open','In Progress','Overdue','Closed'],
+    datasets:[{
+      data:[openProj,inprogProj,overdueProj,closedProj],
+      backgroundColor:['#28a745','#fd7e14','#dc3545','#17a2b8'],
+      borderRadius:8,borderSkipped:false
+    }]
+  },
+  options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{stepSize:1}}}}
+});
+
+const pieData=[
+  {label:'Completed',val:doneTasks,color:'#28a745'},
+  {label:'In Progress',val:inprogTasks,color:'#fd7e14'},
+  {label:'Pending',val:pendTasks,color:'#6c757d'}
+];
+new Chart(document.getElementById('pieChart'),{
+  type:'doughnut',
+  data:{labels:pieData.map(d=>d.label),datasets:[{data:pieData.map(d=>d.val),backgroundColor:pieData.map(d=>d.color),borderWidth:3,borderColor:'#fff'}]},
+  options:{responsive:true,cutout:'68%',plugins:{legend:{display:false}}}
+});
+$('#pieLegend').html(pieData.map(d=>`<span class="stat-chip"><span class="dot" style="background:${d.color}"></span>${d.label}: ${d.val}</span>`).join(''));
+
+/* ─── RECENT PROJECTS TABLE ─── */
+const recents=[...PROJECTS].slice(0,7);
+const statusBadge=s=>{const m={'Open':'bs-open','In Progress':'bs-inprog','Closed':'bs-closed','Overdue':'bs-overdue'};return`<span class="badge-status ${m[s]||'bs-closed'}">${s}</span>`;};
+const fd=str=>{if(!str)return'—';const d=new Date(str+'T00:00:00');return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+$('#recentProjectsTbody').html(recents.map(p=>{
+  const done=p.tasks.filter(t=>t.status==='Completed').length,tot=p.tasks.length;
+  const pct=tot?Math.round(done/tot*100):0;
+  return`<tr onclick="location.href='projects.html'" style="cursor:pointer">
+    <td><strong>${p.name}</strong></td>
+    <td>${p.client}</td>
+    <td>${statusBadge(p.status)}</td>
+    <td><div style="display:flex;align-items:center;gap:6px;"><div class="prog-mini"><div class="prog-mini-fill" style="width:${pct}%"></div></div><small class="text-muted">${done}/${tot}</small></div></td>
+    <td style="${p.status==='Overdue'?'color:#dc3545;font-weight:700':''}">${fd(p.due)}</td>
+  </tr>`;
+}).join(''));
+
+/* ─── ACTIVITY LOG ─── */
+$('#activityLog').html(ACTIVITY.map(a=>`<div class="activity-item">
+  <div class="act-dot act-${a.type}"><i class="fas ${a.icon}"></i></div>
+  <div><div class="act-text">${a.text}</div><div class="act-time"><i class="fas fa-clock mr-1"></i>${a.time}</div></div>
+</div>`).join(''));
+
+/* ─── TOP CLIENTS ─── */
+const clientMap={};
+PROJECTS.forEach(p=>{
+  if(!clientMap[p.client]) clientMap[p.client]={projects:0,tasks:0,done:0};
+  clientMap[p.client].projects++;
+  clientMap[p.client].tasks+=p.tasks.length;
+  clientMap[p.client].done+=p.tasks.filter(t=>t.status==='Completed').length;
+});
+const topClients=Object.entries(clientMap).sort((a,b)=>b[1].projects-a[1].projects).slice(0,5);
+$('#topClientsTbody').html(topClients.map(([name,d])=>{
+  const pct=d.tasks?Math.round(d.done/d.tasks*100):0;
+  return`<tr><td><a href="accounts.html" class="text-success font-weight-bold">${name}</a></td>
+    <td>${d.projects}</td><td>${d.done}/${d.tasks}</td>
+    <td><div style="display:flex;align-items:center;gap:6px;"><div class="prog-mini"><div class="prog-mini-fill" style="width:${pct}%"></div></div><small>${pct}%</small></div></td>
+  </tr>`;
+}).join(''));
+
+/* ─── UPCOMING DUE DATES ─── */
+const upcoming=[...PROJECTS].filter(p=>p.status!=='Closed')
+  .sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,5);
+$('#upcomingTbody').html(upcoming.map(p=>`<tr>
+  <td><strong>${p.name}</strong><br><small class="text-muted">${p.client}</small></td>
+  <td style="${p.status==='Overdue'?'color:#dc3545;font-weight:700':''}">${fd(p.due)}</td>
+  <td>${statusBadge(p.status)}</td>
+</tr>`).join(''));
+
+/* ─── GREETING ─── */
+const hr=new Date().getHours();
+$('#greetingLine').text(hr<12?'Good morning 👋':hr<17?'Good afternoon 👋':'Good evening 👋');
+</script>
+</body>
+</html>

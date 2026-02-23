@@ -1,0 +1,845 @@
+{
+  "project": {
+    "id": "proj_001",
+    "name": "Website Redesign Q1 2026",
+    "description": "Complete overhaul of the company website including UX improvements, mobile responsiveness, and performance optimization",
+    "owner": {
+      "id": "user_101",
+      "name": "Sarah Mitchell",
+      "email": "sarah.mitchell@company.com",
+      "role": "Project Manager"
+    },
+    "startDate": "2026-02-01",
+    "endDate": "2026-04-30",
+    "status": "In Progress",
+    "createdAt": "2026-01-15T09:00:00Z",
+    "updatedAt": "2026-02-14T14:30:00Z",
+    "tasks": [
+      {
+        "id": "task_001",
+        "projectId": "proj_001",
+        "name": "UI/UX Design Phase",
+        "assignedTo": {
+          "id": "user_102",
+          "name": "Alex Chen",
+          "email": "alex.chen@company.com",
+          "role": "Lead Designer"
+        },
+        "priority": "High",
+        "status": "Completed",
+        "deadline": "2026-02-28",
+        "createdAt": "2026-02-01T10:00:00Z",
+        "updatedAt": "2026-02-28T17:00:00Z",
+        "subtasks": [
+          {
+            "id": "subtask_001",
+            "taskId": "task_001",
+            "name": "Create wireframes for all main pages",
+            "assignedTo": {
+              "id": "user_102",
+              "name": "Alex Chen",
+              "email": "alex.chen@company.com",
+              "role": "Lead Designer"
+            },
+            "status": "Completed",
+            "deadline": "2026-02-10",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-09T16:00:00Z"
+          },
+          {
+            "id": "subtask_002",
+            "taskId": "task_001",
+            "name": "Design high-fidelity mockups",
+            "assignedTo": {
+              "id": "user_103",
+              "name": "Maria Rodriguez",
+              "email": "maria.rodriguez@company.com",
+              "role": "UI Designer"
+            },
+            "status": "Completed",
+            "deadline": "2026-02-20",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-19T15:30:00Z"
+          },
+          {
+            "id": "subtask_003",
+            "taskId": "task_001",
+            "name": "Conduct usability testing sessions",
+            "assignedTo": {
+              "id": "user_104",
+              "name": "James Park",
+              "email": "james.park@company.com",
+              "role": "UX Researcher"
+            },
+            "status": "Completed",
+            "deadline": "2026-02-28",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-27T18:00:00Z"
+          }
+        ]
+      },
+      {
+        "id": "task_002",
+        "projectId": "proj_001",
+        "name": "Frontend Development",
+        "assignedTo": {
+          "id": "user_105",
+          "name": "David Kumar",
+          "email": "david.kumar@company.com",
+          "role": "Frontend Developer"
+        },
+        "priority": "High",
+        "status": "In Progress",
+        "deadline": "2026-03-31",
+        "createdAt": "2026-02-01T10:00:00Z",
+        "updatedAt": "2026-02-14T11:20:00Z",
+        "subtasks": [
+          {
+            "id": "subtask_004",
+            "taskId": "task_002",
+            "name": "Set up React project structure and dependencies",
+            "assignedTo": {
+              "id": "user_105",
+              "name": "David Kumar",
+              "email": "david.kumar@company.com",
+              "role": "Frontend Developer"
+            },
+            "status": "Completed",
+            "deadline": "2026-03-05",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-03-04T14:00:00Z"
+          },
+          {
+            "id": "subtask_005",
+            "taskId": "task_002",
+            "name": "Implement responsive components",
+            "assignedTo": {
+              "id": "user_106",
+              "name": "Emily Watson",
+              "email": "emily.watson@company.com",
+              "role": "Frontend Developer"
+            },
+            "status": "In Progress",
+            "deadline": "2026-03-20",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-14T09:45:00Z"
+          },
+          {
+            "id": "subtask_006",
+            "taskId": "task_002",
+            "name": "Integrate API endpoints",
+            "assignedTo": {
+              "id": "user_105",
+              "name": "David Kumar",
+              "email": "david.kumar@company.com",
+              "role": "Frontend Developer"
+            },
+            "status": "Pending",
+            "deadline": "2026-03-31",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-01T10:00:00Z"
+          }
+        ]
+      },
+      {
+        "id": "task_003",
+        "projectId": "proj_001",
+        "name": "Backend API Development",
+        "assignedTo": {
+          "id": "user_107",
+          "name": "Michael O'Brien",
+          "email": "michael.obrien@company.com",
+          "role": "Backend Developer"
+        },
+        "priority": "Medium",
+        "status": "In Progress",
+        "deadline": "2026-03-25",
+        "createdAt": "2026-02-01T10:00:00Z",
+        "updatedAt": "2026-02-13T16:30:00Z",
+        "subtasks": [
+          {
+            "id": "subtask_007",
+            "taskId": "task_003",
+            "name": "Design database schema",
+            "assignedTo": {
+              "id": "user_107",
+              "name": "Michael O'Brien",
+              "email": "michael.obrien@company.com",
+              "role": "Backend Developer"
+            },
+            "status": "Completed",
+            "deadline": "2026-03-08",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-03-07T13:00:00Z"
+          },
+          {
+            "id": "subtask_008",
+            "taskId": "task_003",
+            "name": "Build RESTful API endpoints",
+            "assignedTo": {
+              "id": "user_108",
+              "name": "Lisa Thompson",
+              "email": "lisa.thompson@company.com",
+              "role": "Backend Developer"
+            },
+            "status": "In Progress",
+            "deadline": "2026-03-25",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-13T16:30:00Z"
+          }
+        ]
+      },
+      {
+        "id": "task_004",
+        "projectId": "proj_001",
+        "name": "Content Migration",
+        "assignedTo": {
+          "id": "user_109",
+          "name": "Rachel Green",
+          "email": "rachel.green@company.com",
+          "role": "Content Manager"
+        },
+        "priority": "Medium",
+        "status": "Pending",
+        "deadline": "2026-04-10",
+        "createdAt": "2026-02-01T10:00:00Z",
+        "updatedAt": "2026-02-01T10:00:00Z",
+        "subtasks": [
+          {
+            "id": "subtask_009",
+            "taskId": "task_004",
+            "name": "Audit existing content",
+            "assignedTo": {
+              "id": "user_109",
+              "name": "Rachel Green",
+              "email": "rachel.green@company.com",
+              "role": "Content Manager"
+            },
+            "status": "Pending",
+            "deadline": "2026-03-15",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-01T10:00:00Z"
+          },
+          {
+            "id": "subtask_010",
+            "taskId": "task_004",
+            "name": "Rewrite and optimize content for SEO",
+            "assignedTo": {
+              "id": "user_110",
+              "name": "Tom Sanders",
+              "email": "tom.sanders@company.com",
+              "role": "Content Writer"
+            },
+            "status": "Pending",
+            "deadline": "2026-04-01",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-01T10:00:00Z"
+          },
+          {
+            "id": "subtask_011",
+            "taskId": "task_004",
+            "name": "Import content to new CMS",
+            "assignedTo": {
+              "id": "user_109",
+              "name": "Rachel Green",
+              "email": "rachel.green@company.com",
+              "role": "Content Manager"
+            },
+            "status": "Pending",
+            "deadline": "2026-04-10",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-01T10:00:00Z"
+          }
+        ]
+      },
+      {
+        "id": "task_005",
+        "projectId": "proj_001",
+        "name": "Quality Assurance & Launch",
+        "assignedTo": {
+          "id": "user_111",
+          "name": "Nina Patel",
+          "email": "nina.patel@company.com",
+          "role": "QA Engineer"
+        },
+        "priority": "High",
+        "status": "Pending",
+        "deadline": "2026-04-30",
+        "createdAt": "2026-02-01T10:00:00Z",
+        "updatedAt": "2026-02-01T10:00:00Z",
+        "subtasks": [
+          {
+            "id": "subtask_012",
+            "taskId": "task_005",
+            "name": "Perform cross-browser testing",
+            "assignedTo": {
+              "id": "user_111",
+              "name": "Nina Patel",
+              "email": "nina.patel@company.com",
+              "role": "QA Engineer"
+            },
+            "status": "Pending",
+            "deadline": "2026-04-15",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-01T10:00:00Z"
+          },
+          {
+            "id": "subtask_013",
+            "taskId": "task_005",
+            "name": "Conduct performance optimization",
+            "assignedTo": {
+              "id": "user_112",
+              "name": "Chris Anderson",
+              "email": "chris.anderson@company.com",
+              "role": "DevOps Engineer"
+            },
+            "status": "Pending",
+            "deadline": "2026-04-25",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-01T10:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  "templates": [
+    {
+      "id": "template_001",
+      "name": "HST",
+      "category": "Tax",
+      "description": "Harmonized Sales Tax filing workflow",
+      "icon": "fas fa-file-invoice-dollar",
+      "color": "#28a745",
+      "taskCount": 4,
+      "lastModified": "2026-02-10",
+      "tasks": [
+        {
+          "id": "task_template_001",
+          "name": "Gather Client Information",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Request business registration documents" },
+            { "name": "Verify HST registration number" },
+            { "name": "Collect reporting period dates" }
+          ]
+        },
+        {
+          "id": "task_template_002",
+          "name": "Invoice Collection",
+          "defaultAssignee": null,
+          "priority": "High",
+          "estimatedDays": 3,
+          "subtasks": [
+            { "name": "Collect all sales invoices" },
+            { "name": "Collect all purchase invoices" }
+          ]
+        },
+        {
+          "id": "task_template_003",
+          "name": "Bank Statement Review",
+          "defaultAssignee": "Admin",
+          "priority": "Medium",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Download bank statements" },
+            { "name": "Reconcile transactions with invoices" }
+          ]
+        },
+        {
+          "id": "task_template_004",
+          "name": "File HST Return",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Calculate HST collected and paid" },
+            { "name": "Complete HST return form" },
+            { "name": "Submit return through CRA portal" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "template_002",
+      "name": "T2 - 2024-12-31",
+      "category": "Tax",
+      "description": "Corporate tax return preparation and filing",
+      "icon": "fas fa-file-alt",
+      "color": "#17a2b8",
+      "taskCount": 3,
+      "lastModified": "2026-01-28",
+      "tasks": [
+        {
+          "id": "task_template_005",
+          "name": "Gather Financial Statements",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 5,
+          "subtasks": [
+            { "name": "Request balance sheet" },
+            { "name": "Request income statement" },
+            { "name": "Request general ledger" }
+          ]
+        },
+        {
+          "id": "task_template_006",
+          "name": "Prepare Tax Schedules",
+          "defaultAssignee": "Admin",
+          "priority": "High",
+          "estimatedDays": 7,
+          "subtasks": [
+            { "name": "Complete Schedule 1 (Net Income)" },
+            { "name": "Complete Schedule 8 (CCA)" }
+          ]
+        },
+        {
+          "id": "task_template_007",
+          "name": "File T2 Return",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Review and verify all schedules" },
+            { "name": "E-file T2 return" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "template_003",
+      "name": "POS Setup/Initialization",
+      "category": "POS",
+      "description": "Point of sale system setup and configuration",
+      "icon": "fas fa-cash-register",
+      "color": "#fd7e14",
+      "taskCount": 5,
+      "lastModified": "2026-01-15",
+      "tasks": [
+        {
+          "id": "task_template_008",
+          "name": "Hardware Installation",
+          "defaultAssignee": "Admin",
+          "priority": "High",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Install POS terminal" },
+            { "name": "Connect receipt printer" },
+            { "name": "Setup barcode scanner" }
+          ]
+        },
+        {
+          "id": "task_template_009",
+          "name": "Software Configuration",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Install POS software" },
+            { "name": "Configure tax settings" },
+            { "name": "Setup payment methods" }
+          ]
+        },
+        {
+          "id": "task_template_010",
+          "name": "Inventory Setup",
+          "defaultAssignee": null,
+          "priority": "Medium",
+          "estimatedDays": 3,
+          "subtasks": [
+            { "name": "Import product catalog" },
+            { "name": "Configure pricing" }
+          ]
+        },
+        {
+          "id": "task_template_011",
+          "name": "User Training",
+          "defaultAssignee": "Admin",
+          "priority": "Medium",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Create user accounts" },
+            { "name": "Conduct training session" }
+          ]
+        },
+        {
+          "id": "task_template_012",
+          "name": "Testing & Go-Live",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Perform test transactions" },
+            { "name": "Verify reporting functionality" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "template_004",
+      "name": "POS Operation",
+      "category": "POS",
+      "description": "Daily POS operations and maintenance",
+      "icon": "fas fa-desktop",
+      "color": "#fd7e14",
+      "taskCount": 3,
+      "lastModified": "2026-01-15",
+      "tasks": [
+        {
+          "id": "task_template_013",
+          "name": "Daily Sales Reconciliation",
+          "defaultAssignee": "Admin",
+          "priority": "High",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Generate end-of-day report" },
+            { "name": "Count cash drawer" }
+          ]
+        },
+        {
+          "id": "task_template_014",
+          "name": "Inventory Management",
+          "defaultAssignee": null,
+          "priority": "Medium",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Update stock levels" },
+            { "name": "Identify reorder items" }
+          ]
+        },
+        {
+          "id": "task_template_015",
+          "name": "System Maintenance",
+          "defaultAssignee": "syed shiraz",
+          "priority": "Low",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Backup POS data" },
+            { "name": "Clear old transaction logs" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "template_005",
+      "name": "T1",
+      "category": "Tax",
+      "description": "Personal income tax return preparation",
+      "icon": "fas fa-user",
+      "color": "#17a2b8",
+      "taskCount": 3,
+      "lastModified": "2026-01-08",
+      "tasks": [
+        {
+          "id": "task_template_016",
+          "name": "Gather Personal Information",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Request T4 slips" },
+            { "name": "Request investment income slips" },
+            { "name": "Collect RRSP contribution receipts" }
+          ]
+        },
+        {
+          "id": "task_template_017",
+          "name": "Prepare Tax Return",
+          "defaultAssignee": "Admin",
+          "priority": "High",
+          "estimatedDays": 3,
+          "subtasks": [
+            { "name": "Enter income information" },
+            { "name": "Calculate deductions and credits" }
+          ]
+        },
+        {
+          "id": "task_template_018",
+          "name": "File Tax Return",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Review return with client" },
+            { "name": "E-file return" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "template_006",
+      "name": "CRA Access",
+      "category": "CRA",
+      "description": "CRA My Account access setup and authorization",
+      "icon": "fas fa-key",
+      "color": "#dc3545",
+      "taskCount": 2,
+      "lastModified": "2025-12-20",
+      "tasks": [
+        {
+          "id": "task_template_019",
+          "name": "Obtain Authorization",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 3,
+          "subtasks": [
+            { "name": "Prepare authorization form T1013" },
+            { "name": "Client signs authorization" },
+            { "name": "Submit form to CRA" }
+          ]
+        },
+        {
+          "id": "task_template_020",
+          "name": "Setup Represent a Client",
+          "defaultAssignee": "Admin",
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Register for Represent a Client" },
+            { "name": "Link client accounts" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "template_007",
+      "name": "Home Insurance",
+      "category": "Insurance",
+      "description": "Home insurance policy processing and management",
+      "icon": "fas fa-home",
+      "color": "#6f42c1",
+      "taskCount": 4,
+      "lastModified": "2025-12-10",
+      "tasks": [
+        {
+          "id": "task_template_021",
+          "name": "Client Information Gathering",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Property details and address" },
+            { "name": "Home value and construction details" },
+            { "name": "Current mortgage information" }
+          ]
+        },
+        {
+          "id": "task_template_022",
+          "name": "Quote Comparison",
+          "defaultAssignee": "Admin",
+          "priority": "Medium",
+          "estimatedDays": 3,
+          "subtasks": [
+            { "name": "Request quotes from multiple insurers" },
+            { "name": "Compare coverage and pricing" }
+          ]
+        },
+        {
+          "id": "task_template_023",
+          "name": "Policy Application",
+          "defaultAssignee": null,
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Complete application forms" },
+            { "name": "Submit application" }
+          ]
+        },
+        {
+          "id": "task_template_024",
+          "name": "Policy Activation",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Review policy documents" },
+            { "name": "Arrange first payment" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "template_008",
+      "name": "Auto Insurance",
+      "category": "Insurance",
+      "description": "Vehicle insurance processing workflow",
+      "icon": "fas fa-car",
+      "color": "#6f42c1",
+      "taskCount": 4,
+      "lastModified": "2025-12-10",
+      "tasks": [
+        {
+          "id": "task_template_025",
+          "name": "Vehicle Information Collection",
+          "defaultAssignee": "Admin",
+          "priority": "High",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Vehicle make, model, year, VIN" },
+            { "name": "Driver information and history" },
+            { "name": "Current insurance details" }
+          ]
+        },
+        {
+          "id": "task_template_026",
+          "name": "Quote Comparison",
+          "defaultAssignee": "syed shiraz",
+          "priority": "Medium",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Request quotes from insurers" },
+            { "name": "Analyze coverage options" }
+          ]
+        },
+        {
+          "id": "task_template_027",
+          "name": "Policy Purchase",
+          "defaultAssignee": null,
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Complete application" },
+            { "name": "Process payment" }
+          ]
+        },
+        {
+          "id": "task_template_028",
+          "name": "Policy Delivery",
+          "defaultAssignee": "Admin",
+          "priority": "Medium",
+          "estimatedDays": 1,
+          "subtasks": [
+            { "name": "Generate pink slip" },
+            { "name": "Email policy documents" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "template_009",
+      "name": "Life (Term / Permanent) Insurance",
+      "category": "Insurance",
+      "description": "Life insurance policy handling and processing",
+      "icon": "fas fa-heart",
+      "color": "#6f42c1",
+      "taskCount": 5,
+      "lastModified": "2025-11-25",
+      "tasks": [
+        {
+          "id": "task_template_029",
+          "name": "Needs Assessment",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Conduct financial assessment" },
+            { "name": "Determine coverage amount" },
+            { "name": "Discuss term vs permanent options" }
+          ]
+        },
+        {
+          "id": "task_template_030",
+          "name": "Medical Underwriting",
+          "defaultAssignee": "Admin",
+          "priority": "High",
+          "estimatedDays": 5,
+          "subtasks": [
+            { "name": "Complete health questionnaire" },
+            { "name": "Schedule medical exam if required" }
+          ]
+        },
+        {
+          "id": "task_template_031",
+          "name": "Quote Presentation",
+          "defaultAssignee": null,
+          "priority": "Medium",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Obtain quotes from multiple carriers" },
+            { "name": "Present and explain options" }
+          ]
+        },
+        {
+          "id": "task_template_032",
+          "name": "Application Processing",
+          "defaultAssignee": "Admin",
+          "priority": "High",
+          "estimatedDays": 3,
+          "subtasks": [
+            { "name": "Complete application forms" },
+            { "name": "Submit to underwriting" }
+          ]
+        },
+        {
+          "id": "task_template_033",
+          "name": "Policy Issuance",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Review policy documents" },
+            { "name": "Deliver policy to client" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "template_010",
+      "name": "Critical Illness Insurance",
+      "category": "Insurance",
+      "description": "Critical illness coverage workflow and processing",
+      "icon": "fas fa-shield-alt",
+      "color": "#6f42c1",
+      "taskCount": 4,
+      "lastModified": "2025-11-25",
+      "tasks": [
+        {
+          "id": "task_template_034",
+          "name": "Coverage Consultation",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Explain critical illness coverage" },
+            { "name": "Assess family medical history" },
+            { "name": "Determine appropriate coverage level" }
+          ]
+        },
+        {
+          "id": "task_template_035",
+          "name": "Medical Information Gathering",
+          "defaultAssignee": "Admin",
+          "priority": "High",
+          "estimatedDays": 3,
+          "subtasks": [
+            { "name": "Complete medical questionnaire" },
+            { "name": "Request medical records if needed" }
+          ]
+        },
+        {
+          "id": "task_template_036",
+          "name": "Quote and Application",
+          "defaultAssignee": null,
+          "priority": "Medium",
+          "estimatedDays": 3,
+          "subtasks": [
+            { "name": "Request quotes from insurers" },
+            { "name": "Complete application" }
+          ]
+        },
+        {
+          "id": "task_template_037",
+          "name": "Policy Finalization",
+          "defaultAssignee": "syed shiraz",
+          "priority": "High",
+          "estimatedDays": 2,
+          "subtasks": [
+            { "name": "Review policy terms and conditions" },
+            { "name": "Arrange premium payment" }
+          ]
+        }
+      ]
+    }
+  ]
+}

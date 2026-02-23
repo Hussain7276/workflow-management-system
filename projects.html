@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WorkFlow Management – Projects</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --brand-dark:#1a1d23; --green:#28a745; --sidebar-bg:#1e2230; --sidebar-link:#adb5bd; }
+    body { font-family:'DM Sans',sans-serif; background:#f0f2f5; }
+    .main-header.navbar { background:var(--brand-dark)!important; border-bottom:2px solid #2d3142; }
+    .navbar-brand { font-weight:700; font-size:1.15rem; color:#fff!important; }
+    .main-sidebar { background:var(--sidebar-bg)!important; }
+    .sidebar .nav-link { color:var(--sidebar-link)!important; font-weight:500; }
+    .sidebar .nav-link.active,.sidebar .nav-link:hover { color:#fff!important; background:rgba(255,255,255,.07)!important; border-radius:6px; }
+    .brand-link { background:#161924!important; border-bottom:1px solid #2d3142!important; }
+    .brand-link .brand-text { color:#fff!important; font-weight:700; }
+    .main-footer { background:var(--brand-dark); color:#6c757d; font-size:.78rem; text-align:center; padding:14px; }
+    .modal-header { background:#1e2230; color:#fff; border-radius:8px 8px 0 0; }
+    .modal-title { font-weight:700; }
+    .form-label { font-weight:600; font-size:.82rem; color:#495057; }
+    .form-control:focus { border-color:#28a745; box-shadow:0 0 0 2px rgba(40,167,69,.15); }
+
+    /* KPI */
+    .kpi-strip { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+    .kpi-chip { background:#fff; border-radius:12px; padding:14px 20px; box-shadow:0 2px 8px rgba(0,0,0,.06); display:flex; align-items:center; gap:12px; cursor:pointer; transition:.2s; border:2px solid transparent; min-width:150px; }
+    .kpi-chip:hover { box-shadow:0 4px 20px rgba(0,0,0,.12); transform:translateY(-2px); }
+    .kpi-chip.active { border-color:currentColor; }
+    .kpi-chip .kpi-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+    .kpi-chip .num { font-size:1.5rem; font-weight:800; line-height:1; }
+    .kpi-chip .lbl { font-size:.72rem; font-weight:600; color:#888; text-transform:uppercase; letter-spacing:.5px; margin-top:2px; }
+    .chip-all    { color:#1e2230; } .chip-all .kpi-icon    { background:#e9ecef; color:#1e2230; }
+    .chip-open   { color:#28a745; } .chip-open .kpi-icon   { background:#e8f5e9; color:#28a745; }
+    .chip-prog   { color:#fd7e14; } .chip-prog .kpi-icon   { background:#fff3e0; color:#fd7e14; }
+    .chip-over   { color:#dc3545; } .chip-over .kpi-icon   { background:#fce4ec; color:#dc3545; }
+    .chip-closed { color:#6c757d; } .chip-closed .kpi-icon { background:#f0f0f0; color:#6c757d; }
+
+    /* Filters */
+    .filters-bar { background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.05); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .filters-bar input,.filters-bar select { border-radius:7px; font-size:.83rem; border:1.5px solid #e4e8f0; padding:6px 10px; height:34px; outline:none; transition:border-color .15s; }
+    .filters-bar input:focus,.filters-bar select:focus { border-color:#28a745; }
+    .filters-bar input { flex:1; min-width:160px; }
+    .btn-create { background:#28a745; color:#fff; border-radius:8px; font-weight:600; font-size:.85rem; padding:7px 16px; border:none; transition:.15s; }
+    .btn-create:hover { background:#219a38; color:#fff; }
+
+    /* Table */
+    .card { border:none; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.07); }
+    .table thead th { background:#f8f9fa; font-weight:700; font-size:.75rem; letter-spacing:.5px; text-transform:uppercase; color:#6c757d; padding:11px 14px; border-bottom:2px solid #e9ecef; white-space:nowrap; }
+    .table tbody td { vertical-align:middle; font-size:.86rem; color:#3a3f50; padding:10px 14px; }
+    .table tbody tr { transition:background .1s; cursor:pointer; }
+    .table tbody tr:hover td { background:#f0fdf4; }
+    .table tbody tr.selected-row td { background:#e8f5e9 !important; }
+    .badge-status { padding:3px 11px; border-radius:20px; font-size:.72rem; font-weight:700; text-transform:uppercase; display:inline-block; }
+    .badge-open        { background:#e8f5e9; color:#1b7e3a; }
+    .badge-closed      { background:#f0f0f0; color:#555; }
+    .badge-in-progress { background:#fff3cd; color:#856404; }
+    .badge-pending     { background:#f0f0f0; color:#555; }
+    .badge-overdue     { background:#fce4ec; color:#dc3545; }
+    .prog-wrap { background:#e9ecef; border-radius:10px; height:7px; width:90px; }
+    .prog-fill { height:7px; border-radius:10px; transition:width .4s; }
+    .prog-full { background:#28a745; } .prog-part { background:#fd7e14; } .prog-zero { background:#dee2e6; } .prog-over { background:#dc3545; }
+    .action-btn { background:none; border:none; color:#6c757d; padding:4px 7px; border-radius:6px; cursor:pointer; font-size:.8rem; transition:.15s; }
+    .action-btn:hover { background:#e9ecef; color:#1e2230; }
+    .action-btn.danger:hover { background:#fce4ec; color:#dc3545; }
+    .no-results { text-align:center; padding:50px 20px; color:#adb5bd; }
+    .no-results i { font-size:2.5rem; display:block; margin-bottom:12px; }
+
+    /* chip badges */
+    .chip-badge { font-size:.68rem; font-weight:700; padding:2px 9px; border-radius:20px; display:inline-block; white-space:nowrap; }
+    .cb-high { background:#fce4ec; color:#dc3545; } .cb-medium { background:#fff3cd; color:#856404; } .cb-low { background:#e8f5e9; color:#28a745; }
+    .cb-completed { background:#e8f5e9; color:#1b7e3a; } .cb-progress { background:#fff3cd; color:#856404; }
+    .cb-pending { background:#f0f0f0; color:#6c757d; } .cb-overdue { background:#fce4ec; color:#dc3545; }
+
+    /* ═══ DETAIL PANEL ═══ */
+    #detailPanel { display:none; background:#fff; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,.1); margin-bottom:20px; overflow:hidden; }
+    .detail-hdr { background:linear-gradient(135deg,#1a1d23 0%,#2d3142 100%); color:#fff; padding:22px 28px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+    .detail-hdr h2 { font-size:1.2rem; font-weight:800; margin:0 0 4px; }
+    .detail-hdr .sub { font-size:.82rem; color:#adb5bd; }
+    .close-btn { background:rgba(255,255,255,.12); border:none; color:#fff; border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:.15s; }
+    .close-btn:hover { background:rgba(255,255,255,.22); }
+    .detail-meta { display:grid; grid-template-columns:repeat(auto-fill, minmax(155px,1fr)); gap:0; border-bottom:1px solid #e9ecef; }
+    .meta-cell { padding:16px 20px; border-right:1px solid #f0f0f0; }
+    .meta-cell:last-child { border-right:none; }
+    .mc-label { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#adb5bd; margin-bottom:5px; }
+    .mc-value { font-size:.9rem; font-weight:700; color:#1e2230; }
+    .mc-sub { font-size:.75rem; color:#6c757d; margin-top:2px; }
+    .prog-bar-big { background:#e9ecef; border-radius:10px; height:8px; margin-top:6px; }
+    .prog-bar-big-fill { height:8px; border-radius:10px; background:#28a745; transition:width .5s; }
+    .tasks-area { padding:20px 24px; }
+    .tasks-area h4 { font-size:.95rem; font-weight:800; color:#1e2230; margin-bottom:14px; }
+
+    /* Task cards */
+    .task-card { border:1.5px solid #e4e8f0; border-radius:10px; margin-bottom:10px; overflow:hidden; transition:border-color .15s,box-shadow .15s; }
+    .task-card:hover { border-color:#b8c0d0; box-shadow:0 3px 14px rgba(0,0,0,.07); }
+    .tc-head { display:flex; align-items:center; gap:10px; padding:12px 16px; background:#fafbfc; border-bottom:1px solid #e4e8f0; cursor:pointer; user-select:none; }
+    .t-num { width:26px; height:26px; border-radius:50%; background:#1e2230; color:#fff; font-size:.72rem; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .tc-head.completed .t-num { background:#28a745; }
+    .tc-head.in-progress .t-num { background:#fd7e14; }
+    .t-name { flex:1; font-size:.9rem; font-weight:700; color:#1e2230; }
+    .t-chips { display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap; }
+    .t-chev { font-size:.75rem; color:#adb5bd; transition:transform .2s; flex-shrink:0; }
+    .task-card.expanded .t-chev { transform:rotate(180deg); }
+    .tc-body { display:none; padding:14px 16px 16px; }
+    .task-card.expanded .tc-body { display:block; }
+    .ti-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .ti-lbl { font-size:.68rem; font-weight:700; text-transform:uppercase; color:#adb5bd; margin-bottom:3px; }
+    .ti-val { font-size:.84rem; font-weight:600; color:#1e2230; }
+    .sl-title { font-size:.72rem; font-weight:700; text-transform:uppercase; color:#6c757d; letter-spacing:.4px; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+    .sl-badge { background:#e8f5e9; color:#1b7e3a; border-radius:10px; padding:1px 8px; font-size:.68rem; font-weight:700; }
+    .sub-row { display:flex; align-items:center; gap:10px; padding:8px 12px; margin-bottom:6px; background:#f8f9fa; border-radius:8px; border-left:3px solid #dee2e6; transition:.15s; }
+    .sub-row:hover { background:#eef9f1; border-left-color:#28a745; }
+    .sub-row.done { border-left-color:#28a745; }
+    .sub-row.inprog { border-left-color:#fd7e14; }
+    .sri-name { flex:1; font-size:.84rem; font-weight:500; color:#3a3f50; margin:0; cursor:pointer; }
+    .sri-name.crossed { text-decoration:line-through; color:#adb5bd; }
+    .sri-meta { font-size:.73rem; color:#888; display:flex; gap:8px; flex-shrink:0; }
+    .empty-state { text-align:center; padding:40px; color:#adb5bd; }
+    .empty-state i { font-size:2.5rem; display:block; margin-bottom:10px; }
+
+    /* Toast */
+    .wf-toast { position:fixed; bottom:24px; right:24px; z-index:9999; color:#fff; border-radius:10px; padding:12px 20px; font-size:.87rem; font-weight:600; box-shadow:0 4px 20px rgba(0,0,0,.18); animation:fadeUp .3s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+    /* Template modal rows */
+    .tpl-row { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-radius:8px; transition:.15s; border:1.5px solid #e4e8f0; margin-bottom:8px; background:#fff; }
+    .tpl-row:hover { background:#f0fdf4; border-color:#c3e6cb; }
+    .tpl-row-tasks { font-size:.72rem; color:#6c757d; margin-top:3px; }
+    .tpl-task-chip { display:inline-block; background:#e8f5e9; color:#1b7e3a; border-radius:10px; padding:1px 7px; font-size:.67rem; font-weight:700; margin-right:4px; }
+
+    /* Task preview rows inside Add Project modal */
+    .tpl-preview-row { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:7px; background:#fff; border:1px solid #e4e8f0; margin-bottom:6px; font-size:.83rem; }
+    .tpl-preview-row .tpr-num { width:22px; height:22px; background:#28a745; color:#fff; border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:.65rem; font-weight:800; flex-shrink:0; }
+    .tpl-preview-row .tpr-name { flex:1; font-weight:600; color:#1e2230; }
+    .tpl-preview-row .tpr-assignee { font-size:.74rem; color:#6c757d; }
+    .tpl-preview-row .tpr-sub { font-size:.7rem; color:#6c757d; background:#f0f2f5; border-radius:10px; padding:1px 7px; white-space:nowrap; }
+
+    /* Editable task row in modal */
+    .tpl-edit-row { background:#fff; border:1.5px solid #e4e8f0; border-radius:9px; padding:10px 12px; margin-bottom:8px; transition:border-color .15s; }
+    .tpl-edit-row:hover { border-color:#c3e6cb; }
+    .tpl-edit-row .ter-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+    .tpl-edit-row .ter-num { width:22px; height:22px; background:#28a745; color:#fff; border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:.65rem; font-weight:800; flex-shrink:0; }
+    .tpl-edit-row input, .tpl-edit-row select { font-size:.82rem; border-radius:6px; border:1.5px solid #e4e8f0; padding:4px 8px; height:30px; }
+    .tpl-edit-row input:focus, .tpl-edit-row select:focus { border-color:#28a745; outline:none; box-shadow:none; }
+    .sub-editor-list { margin-top:8px; padding-left:30px; border-top:1px dashed #e4e8f0; padding-top:8px; }
+    .sub-edit-row { display:flex; align-items:center; gap:6px; margin-bottom:5px; }
+    .sub-edit-row input { font-size:.78rem; height:28px; flex:1; }
+    .sub-edit-row select { font-size:.78rem; height:28px; width:130px; }
+    .sub-edit-row .del-sub { background:none; border:none; color:#ccc; cursor:pointer; padding:0 4px; font-size:.75rem; }
+    .sub-edit-row .del-sub:hover { color:#dc3545; }
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <nav class="main-header navbar navbar-expand navbar-dark">
+    <ul class="navbar-nav">
+      <li class="nav-item"><a class="nav-link" data-widget="pushmenu" href="#"><i class="fas fa-bars"></i></a></li>
+    </ul>
+    <a href="dashboard.html" class="navbar-brand ml-2"><i class="fas fa-project-diagram mr-2"></i>Work Flow Management</a>
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item">
+        <div class="btn-group mr-3">
+          <button class="btn-create" data-toggle="modal" data-target="#addProjectModal"><i class="fas fa-plus mr-1"></i>Create</button>
+          <button class="btn-create px-2" data-toggle="dropdown"><i class="fas fa-chevron-down"></i></button>
+          <div class="dropdown-menu dropdown-menu-right">
+            <a class="dropdown-item" href="#" data-toggle="modal" data-target="#addProjectModal"><i class="fas fa-pencil-alt mr-2"></i>From Scratch</a>
+            <a class="dropdown-item" href="#" data-toggle="modal" data-target="#templateModal"><i class="fas fa-copy mr-2"></i>From Template</a>
+          </div>
+        </div>
+      </li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#"><i class="fas fa-user-circle mr-1"></i> My Account</a>
+        <div class="dropdown-menu dropdown-menu-right">
+          <a class="dropdown-item" href="#"><i class="fas fa-user mr-2"></i>Profile</a>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item text-danger" href="#"><i class="fas fa-sign-out-alt mr-2"></i>Logout</a>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <a href="dashboard.html" class="brand-link">
+      <span class="brand-text ml-3"><i class="fas fa-project-diagram mr-2 text-success"></i>WF Manage</span>
+    </a>
+    <div class="sidebar">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+          <li class="nav-item has-treeview menu-open">
+            <a href="#" class="nav-link active"><i class="nav-icon fas fa-project-diagram"></i><p>Workflow <i class="right fas fa-angle-left"></i></p></a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item"><a href="projects.html" class="nav-link active"><i class="fas fa-folder-open nav-icon"></i><p>Projects</p></a></li>
+              <li class="nav-item"><a href="tasks.html" class="nav-link"><i class="fas fa-tasks nav-icon"></i><p>Tasks</p></a></li>
+              <li class="nav-item"><a href="templates.html" class="nav-link"><i class="fas fa-copy nav-icon"></i><p>Templates</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-concierge-bell nav-icon"></i><p>Services</p></a></li>
+              <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-tools nav-icon"></i><p>Project Services</p></a></li>
+            </ul>
+          </li>
+          <li class="nav-item has-treeview">
+            <a href="#" class="nav-link"><i class="nav-icon fas fa-users"></i><p>Clients <i class="right fas fa-angle-left"></i></p></a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item"><a href="accounts.html" class="nav-link"><i class="fas fa-building nav-icon"></i><p>Accounts</p></a></li>
+              <li class="nav-item"><a href="contacts.html" class="nav-link"><i class="fas fa-address-book nav-icon"></i><p>Contacts</p></a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6"><h1 class="m-0" style="font-size:1.3rem;font-weight:700;color:#1e2230;">Projects</h1></div>
+          <div class="col-sm-6"><ol class="breadcrumb float-sm-right"><li class="breadcrumb-item"><a href="dashboard.html">Home</a></li><li class="breadcrumb-item active">Projects</li></ol></div>
+        </div>
+      </div>
+    </div>
+    <section class="content">
+      <div class="container-fluid">
+
+        <!-- KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-chip chip-all active" onclick="filterByKpi('all',this)">
+            <div class="kpi-icon"><i class="fas fa-folder-open"></i></div>
+            <div><div class="num" id="kpi-all">0</div><div class="lbl">All Projects</div></div>
+          </div>
+          <div class="kpi-chip chip-open" onclick="filterByKpi('Open',this)">
+            <div class="kpi-icon"><i class="fas fa-folder"></i></div>
+            <div><div class="num" id="kpi-open">0</div><div class="lbl">Open</div></div>
+          </div>
+          <div class="kpi-chip chip-prog" onclick="filterByKpi('In Progress',this)">
+            <div class="kpi-icon"><i class="fas fa-spinner"></i></div>
+            <div><div class="num" id="kpi-prog">0</div><div class="lbl">In Progress</div></div>
+          </div>
+          <div class="kpi-chip chip-over" onclick="filterByKpi('Overdue',this)">
+            <div class="kpi-icon"><i class="fas fa-exclamation-circle"></i></div>
+            <div><div class="num" id="kpi-over">0</div><div class="lbl">Overdue</div></div>
+          </div>
+          <div class="kpi-chip chip-closed" onclick="filterByKpi('Closed',this)">
+            <div class="kpi-icon"><i class="fas fa-check-circle"></i></div>
+            <div><div class="num" id="kpi-closed">0</div><div class="lbl">Closed</div></div>
+          </div>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="filters-bar">
+          <input type="text" id="searchInput" placeholder="Search projects, clients, assignees…" oninput="applyFilters()">
+          <select id="filterStatus" onchange="applyFilters()" style="width:145px">
+            <option value="">All Statuses</option>
+            <option>Open</option><option>In Progress</option><option>Closed</option><option>Overdue</option>
+          </select>
+          <select id="filterClient" onchange="applyFilters()" style="width:200px"><option value="">All Clients</option></select>
+          <select id="filterAssignee" onchange="applyFilters()" style="width:165px"><option value="">All Assignees</option></select>
+          <select id="filterRecurring" onchange="applyFilters()" style="width:155px">
+            <option value="">All Types</option><option>Recurring</option><option>Not Recurring</option>
+          </select>
+          <button class="btn btn-sm btn-link text-danger px-1" onclick="clearFilters()"><i class="fas fa-times mr-1"></i>Clear</button>
+          <div class="ml-auto d-flex" style="gap:8px;">
+            <button class="btn btn-success btn-sm" data-toggle="modal" data-target="#addProjectModal"><i class="fas fa-pencil-alt mr-1"></i>From Scratch</button>
+            <button class="btn btn-info btn-sm text-white" data-toggle="modal" data-target="#templateModal"><i class="fas fa-copy mr-1"></i>From Template</button>
+            <button class="btn btn-secondary btn-sm" title="Export"><i class="fas fa-download"></i></button>
+          </div>
+        </div>
+
+        <!-- Detail Panel -->
+        <div id="detailPanel">
+          <div class="detail-hdr">
+            <div>
+              <h2 id="dp-name">—</h2>
+              <div class="sub" id="dp-desc">—</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-start;flex-shrink:0;">
+              <span class="chip-badge" id="dp-status">—</span>
+              <button class="close-btn" onclick="closeDetail()" title="Close detail"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+          <div class="detail-meta" id="dp-meta"></div>
+          <div class="tasks-area">
+            <h4><i class="fas fa-tasks mr-2 text-success"></i>Tasks &amp; Subtasks <span id="dp-tsummary" style="font-size:.78rem;font-weight:400;color:#6c757d;"></span></h4>
+            <div id="dp-tasks"></div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div id="tableSection">
+          <div class="card">
+            <div class="card-body p-0">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th style="width:70px">Actions</th>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                    <th>Client</th>
+                    <th>DBA</th>
+                    <th>Assignee</th>
+                    <th>Start Date</th>
+                    <th>Due Date</th>
+                  </tr>
+                </thead>
+                <tbody id="projectsTbody"></tbody>
+              </table>
+            </div>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center" style="gap:8px;">
+                <label class="mb-0 text-muted small">Per page:</label>
+                <select class="form-control form-control-sm" style="width:70px" id="perPageSel" onchange="currentPage=1;renderTable()">
+                  <option>10</option><option>25</option><option>50</option>
+                </select>
+                <small class="text-muted ml-1" id="pageInfo"></small>
+              </div>
+              <nav><ul class="pagination pagination-sm mb-0" id="pagination"></ul></nav>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer">
+    Copyrights &copy;Bright Technologies 2011, 2025, Build 1.1.2.20250318. All Rights Reserved |
+    <a href="#" class="text-secondary ml-2">Contact Us</a> | <a href="#" class="text-secondary ml-2">Terms of Service</a>
+  </footer>
+</div>
+
+<!-- Template Modal -->
+<div class="modal fade" id="templateModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-copy mr-2"></i>Create Project from Template</h5>
+        <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <div class="modal-body p-0">
+
+        <!-- Step indicator -->
+        <div style="background:#f8f9fa; border-bottom:1px solid #e9ecef; padding:14px 24px;">
+          <div style="display:flex; align-items:center; gap:0; font-size:.8rem; font-weight:600;">
+            <div style="display:flex;align-items:center;gap:8px;color:#28a745;">
+              <span style="width:26px;height:26px;background:#28a745;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;">1</span>
+              Pick a Template
+            </div>
+            <div style="flex:1;height:2px;background:#dee2e6;margin:0 12px;"></div>
+            <div style="display:flex;align-items:center;gap:8px;color:#adb5bd;">
+              <span style="width:26px;height:26px;background:#dee2e6;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;">2</span>
+              Review & Edit Tasks
+            </div>
+            <div style="flex:1;height:2px;background:#dee2e6;margin:0 12px;"></div>
+            <div style="display:flex;align-items:center;gap:8px;color:#adb5bd;">
+              <span style="width:26px;height:26px;background:#dee2e6;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;">3</span>
+              Fill Client Info & Save
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:20px 24px;">
+          <div class="d-flex align-items-center mb-3" style="gap:10px;">
+            <input type="text" class="form-control" id="tplSearch" placeholder="Search templates by name or category…" oninput="renderTplModal(this.value)" style="max-width:340px;">
+            <div id="tpl-cat-filters" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          </div>
+          <div id="tplList"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Project Modal -->
+<div class="modal fade" id="addProjectModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="projModalTitle"><i class="fas fa-plus-circle mr-2"></i>Add Project</h5>
+        <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="pj_id">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Project Name <span class="text-danger">*</span></label>
+            <input type="text" id="pj_name" class="form-control" placeholder="e.g. HST – Q1 2026">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Recurring</label>
+            <select id="pj_recurring" class="form-control"><option>Not Recurring</option><option>Monthly</option><option>Quarterly</option><option>Annually</option></select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Start Date <span class="text-danger">*</span></label>
+            <input type="date" id="pj_start" class="form-control">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Due Date <span class="text-danger">*</span></label>
+            <input type="date" id="pj_due" class="form-control">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Assignee</label>
+            <select id="pj_assignee" class="form-control"><option>syed shiraz</option><option>Admin</option><option>John Doe</option><option>Jane Smith</option></select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Client <span class="text-danger">*</span></label>
+            <select id="pj_client" class="form-control">
+              <option value="">— Select Client —</option>
+              <option>Hasty Market</option><option>1001151701 ONTARIO INC</option>
+              <option>Saad Logistics Inc.</option><option>LIMO BOYS INC</option>
+              <option>Green Leaf Fine Food Inc</option><option>9124993 Canada Inc</option>
+              <option>A AND LS ROYAL SCOOP</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">DBA (Doing Business As)</label>
+            <input type="text" id="pj_dba" class="form-control" placeholder="Optional">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Service</label>
+            <select id="pj_service" class="form-control"><option>—</option><option>HST Filing</option><option>Tax Return</option><option>Insurance</option><option>POS</option></select>
+          </div>
+          <div class="col-12 mb-1">
+            <label class="form-label">Description</label>
+            <textarea id="pj_desc" class="form-control" rows="2" placeholder="Optional notes…"></textarea>
+          </div>
+        </div>
+
+        <!-- ── TASKS FROM TEMPLATE (shown when using a template) ── -->
+        <div id="tpl-tasks-section" style="display:none; margin-top:16px;">
+          <div style="background:#f0fdf4; border:1.5px solid #c3e6cb; border-radius:10px; padding:14px 16px;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div style="font-weight:800; font-size:.88rem; color:#1e2230;">
+                <i class="fas fa-tasks mr-2 text-success"></i>Tasks from Template
+                <span id="tpl-task-count-badge" style="background:#28a745;color:#fff;border-radius:20px;padding:2px 9px;font-size:.68rem;font-weight:800;margin-left:6px;"></span>
+              </div>
+              <button class="btn btn-outline-secondary btn-xs" type="button" onclick="toggleTplTasksEditor()">
+                <i class="fas fa-pencil-alt mr-1"></i><span id="tplEditToggleLabel">Edit Tasks</span>
+              </button>
+            </div>
+            <p class="text-muted mb-2" style="font-size:.78rem;">These tasks will be created automatically. You can edit names, assignees, and deadlines before saving.</p>
+
+            <!-- Read-only preview -->
+            <div id="tpl-tasks-preview-ro"></div>
+
+            <!-- Editable tasks form (hidden by default) -->
+            <div id="tpl-tasks-editor" style="display:none; margin-top:10px;"></div>
+
+            <!-- Add extra task inline -->
+            <div id="tpl-add-task-row" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid #c3e6cb;">
+              <div class="d-flex" style="gap:6px;">
+                <input type="text" id="extraTaskName" class="form-control form-control-sm" placeholder="Add extra task…" style="flex:1;">
+                <select id="extraTaskAssignee" class="form-control form-control-sm" style="width:145px;">
+                  <option value="">Assignee</option>
+                  <option>syed shiraz</option><option>Admin</option><option>John Doe</option><option>Jane Smith</option>
+                </select>
+                <button class="btn btn-outline-success btn-sm" onclick="addExtraTask()"><i class="fas fa-plus"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-success" id="saveProjectBtn"><i class="fas fa-save mr-1"></i>Save Project</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js"></script>
+<script>
+/* ─── DATA ─────────────────────────────────────────────── */
+let PROJECTS = [
+  { id:'p1', name:'ATM Placement', status:'Open', client:'Hasty Market', dba:'Hasty Market', assignee:'syed shiraz', recurring:'Not Recurring', service:'POS', start:'2024-06-06', due:'2039-01-01', desc:'ATM machine placement and maintenance.',
+    tasks:[{ id:'t1', name:'Site Survey', assignee:'syed shiraz', priority:'High', status:'Completed', deadline:'2024-06-20', subtasks:[{name:'Inspect location',assignee:'syed shiraz',status:'Completed',deadline:'2024-06-18'}]},
+           { id:'t2', name:'Installation', assignee:'Admin', priority:'High', status:'Completed', deadline:'2024-07-01', subtasks:[]}]},
+  { id:'p2', name:'ATM Placement', status:'Open', client:'A AND LS ROYAL SCOOP', dba:'A AND LS ROYAL SCOOP', assignee:'Admin', recurring:'Not Recurring', service:'POS', start:'2024-06-18', due:'2039-01-01', desc:'ATM placement for Royal Scoop.', tasks:[]},
+  { id:'p3', name:'HST - 2025-09-01 to 2026-08-31', status:'Open', client:'Saad Logistics Inc.', dba:'—', assignee:'syed shiraz', recurring:'Quarterly', service:'HST Filing', start:'2025-09-01', due:'2026-11-30', desc:'Quarterly HST filing for Saad Logistics.',
+    tasks:[{ id:'t3', name:'Gather Client Information', assignee:'syed shiraz', priority:'High', status:'Pending', deadline:'2025-09-15',
+             subtasks:[{name:'Request business number',assignee:'syed shiraz',status:'Pending',deadline:'2025-09-10'},{name:'Collect invoices',assignee:'syed shiraz',status:'Pending',deadline:'2025-09-12'}]},
+           { id:'t4', name:'Invoice Collection', assignee:'Admin', priority:'Medium', status:'Pending', deadline:'2025-10-01', subtasks:[]},
+           { id:'t5', name:'Bank Statement Review', assignee:'Admin', priority:'Medium', status:'Pending', deadline:'2025-10-15', subtasks:[]},
+           { id:'t6', name:'File HST Return', assignee:'syed shiraz', priority:'High', status:'Pending', deadline:'2025-11-30', subtasks:[]}]},
+  { id:'p4', name:'HST - 2025-09-01 to 2026-08-31', status:'Open', client:'LIMO BOYS INC', dba:'—', assignee:'syed shiraz', recurring:'Quarterly', service:'HST Filing', start:'2025-09-01', due:'2026-11-30', desc:'HST filing for Limo Boys.',
+    tasks:[{ id:'t7', name:'Gather Documents', assignee:'syed shiraz', priority:'High', status:'In Progress', deadline:'2025-10-01', subtasks:[{name:'Collect bank statements',assignee:'Admin',status:'Completed',deadline:'2025-09-20'}]},
+           { id:'t8', name:'File Return', assignee:'syed shiraz', priority:'High', status:'Pending', deadline:'2025-11-30', subtasks:[]}]},
+  { id:'p5', name:'HST - 2025-09-01 to 2026-08-31', status:'In Progress', client:'9124993 Canada Inc', dba:'Advance Pet', assignee:'Admin', recurring:'Quarterly', service:'HST Filing', start:'2025-09-01', due:'2026-11-30', desc:'HST filing for Advance Pet.',
+    tasks:[{ id:'t9', name:'Gather Client Information', assignee:'Admin', priority:'High', status:'In Progress', deadline:'2025-09-20',
+             subtasks:[{name:'Request BN',assignee:'Admin',status:'Completed',deadline:'2025-09-10'},{name:'Verify fiscal period',assignee:'Admin',status:'In Progress',deadline:'2025-09-18'}]},
+           { id:'t10', name:'Review Financials', assignee:'Admin', priority:'Medium', status:'Pending', deadline:'2025-10-10', subtasks:[]},
+           { id:'t11', name:'File HST', assignee:'syed shiraz', priority:'High', status:'Pending', deadline:'2025-11-30', subtasks:[]}]},
+  { id:'p6', name:'HST - 2025-08-26 to 2026-08-25', status:'Open', client:'Green Leaf Fine Food Inc', dba:'—', assignee:'syed shiraz', recurring:'Annually', service:'HST Filing', start:'2025-08-26', due:'2026-11-25', desc:'Annual HST for Green Leaf Fine Food.',
+    tasks:[{ id:'t12', name:'Document Collection', assignee:'syed shiraz', priority:'Medium', status:'Pending', deadline:'2025-10-01', subtasks:[]},
+           { id:'t13', name:'CRA Review', assignee:'syed shiraz', priority:'High', status:'Pending', deadline:'2025-11-01', subtasks:[]}]},
+  { id:'p7', name:'T2 - 2025-12-31', status:'Open', client:'1001151701 ONTARIO INC', dba:'Pharma D', assignee:'Admin', recurring:'Annually', service:'Tax Return', start:'2025-12-31', due:'2025-12-31', desc:'Corporate T2 tax return for Pharma D.',
+    tasks:[{ id:'t14', name:'Collect Financial Statements', assignee:'Admin', priority:'High', status:'Pending', deadline:'2025-12-15',
+             subtasks:[{name:'Income statement',assignee:'Admin',status:'Pending',deadline:'2025-12-10'},{name:'Balance sheet',assignee:'Admin',status:'Pending',deadline:'2025-12-12'}]},
+           { id:'t15', name:'Prepare T2 Return', assignee:'syed shiraz', priority:'High', status:'Pending', deadline:'2025-12-28', subtasks:[]},
+           { id:'t16', name:'File with CRA', assignee:'syed shiraz', priority:'High', status:'Pending', deadline:'2025-12-31', subtasks:[]}]},
+  { id:'p8', name:'HST - 2025-10-01 to 2025-12-31', status:'In Progress', client:'1001151701 ONTARIO INC', dba:'Pharma D', assignee:'syed shiraz', recurring:'Quarterly', service:'HST Filing', start:'2025-10-01', due:'2025-12-31', desc:'Quarterly HST for Pharma D Q4 2025.',
+    tasks:[{ id:'t17', name:'Gather Client Information', assignee:'syed shiraz', priority:'High', status:'Completed', deadline:'2025-10-15', subtasks:[{name:'Confirm BN and period',assignee:'syed shiraz',status:'Completed',deadline:'2025-10-12'}]},
+           { id:'t18', name:'Invoice Collection', assignee:'Admin', priority:'Medium', status:'In Progress', deadline:'2025-11-01', subtasks:[]},
+           { id:'t19', name:'Bank Statement Review', assignee:'Admin', priority:'Medium', status:'Pending', deadline:'2025-11-15', subtasks:[]},
+           { id:'t20', name:'File HST Return', assignee:'syed shiraz', priority:'High', status:'Pending', deadline:'2025-12-31', subtasks:[]}]},
+  { id:'p9', name:'Home Insurance - Smith', status:'Open', client:'Hasty Market', dba:'Hasty Market', assignee:'Jane Smith', recurring:'Annually', service:'Insurance', start:'2026-01-01', due:'2026-03-31', desc:'Home insurance renewal.',
+    tasks:[{ id:'t21', name:'Gather Property Details', assignee:'Jane Smith', priority:'High', status:'In Progress', deadline:'2026-01-20', subtasks:[{name:'Property address & type',assignee:'Jane Smith',status:'In Progress',deadline:'2026-01-15'},{name:'Mortgage info',assignee:'Jane Smith',status:'Pending',deadline:'2026-01-18'}]},
+           { id:'t22', name:'Request Quotes', assignee:'Jane Smith', priority:'Medium', status:'Pending', deadline:'2026-02-01', subtasks:[]},
+           { id:'t23', name:'Bind Policy', assignee:'Admin', priority:'High', status:'Pending', deadline:'2026-03-15', subtasks:[]}]},
+  { id:'p10', name:'Auto Insurance - Limo Boys', status:'Closed', client:'LIMO BOYS INC', dba:'—', assignee:'syed shiraz', recurring:'Annually', service:'Insurance', start:'2025-01-01', due:'2025-12-31', desc:'Fleet auto insurance renewal.',
+    tasks:[{ id:'t24', name:'Vehicle Info Collection', assignee:'syed shiraz', priority:'High', status:'Completed', deadline:'2025-01-15', subtasks:[]},
+           { id:'t25', name:'Quote Comparison', assignee:'syed shiraz', priority:'Medium', status:'Completed', deadline:'2025-02-01', subtasks:[]},
+           { id:'t26', name:'Policy Purchase', assignee:'Admin', priority:'High', status:'Completed', deadline:'2025-02-15', subtasks:[]},
+           { id:'t27', name:'Policy Delivery', assignee:'Admin', priority:'Medium', status:'Completed', deadline:'2025-02-20', subtasks:[]}]}
+];
+
+const TMPL = [
+  {name:'HST',category:'Tax'},{name:'T2 - 2024-12-31',category:'Tax'},{name:'T1',category:'Tax'},
+  {name:'CRA Access',category:'CRA'},{name:'POS Setup/Initialization',category:'POS'},{name:'POS Operation',category:'POS'},
+  {name:'Home Insurance',category:'Insurance'},{name:'Auto Insurance',category:'Insurance'},
+  {name:'Life (Term / Permanent) Insurance',category:'Insurance'},{name:'Critical Illness Insurance',category:'Insurance'}
+];
+
+/* ─── STATE ─────────────────────────────────────────────── */
+let filtered=[], currentPage=1, selectedId=null;
+let _tplTasks=[], _tplEditing=false; // template task editor state
+const today=new Date(); today.setHours(0,0,0,0);
+
+/* ─── INIT ──────────────────────────────────────────────── */
+$(function(){
+  // Mark overdue
+  PROJECTS.forEach(p=>{ const d=new Date(p.due); d.setHours(0,0,0,0); if(p.status!=='Closed'&&d<today) p.status='Overdue'; });
+  populateDropdowns();
+  renderKpis();
+  applyFilters();
+  renderTplModal();
+  $('#templateModal').on('show.bs.modal', ()=>{ $('#tplSearch').val(''); renderTplModal(); });
+  $('#saveProjectBtn').on('click', saveProject);
+});
+
+/* ─── DROPDOWNS ─────────────────────────────────────────── */
+function populateDropdowns(){
+  const clients=[...new Set(PROJECTS.map(p=>p.client))].sort();
+  const assignees=[...new Set(PROJECTS.map(p=>p.assignee))].sort();
+  clients.forEach(c=>$('#filterClient').append(`<option>${h(c)}</option>`));
+  assignees.forEach(a=>$('#filterAssignee').append(`<option>${h(a)}</option>`));
+}
+
+/* ─── KPIs ──────────────────────────────────────────────── */
+function renderKpis(){
+  $('#kpi-all').text(PROJECTS.length);
+  $('#kpi-open').text(PROJECTS.filter(p=>p.status==='Open').length);
+  $('#kpi-prog').text(PROJECTS.filter(p=>p.status==='In Progress').length);
+  $('#kpi-over').text(PROJECTS.filter(p=>p.status==='Overdue').length);
+  $('#kpi-closed').text(PROJECTS.filter(p=>p.status==='Closed').length);
+}
+
+function filterByKpi(s,el){
+  $('.kpi-chip').removeClass('active'); $(el).addClass('active');
+  $('#filterStatus').val(s==='all'?'':s);
+  applyFilters();
+}
+
+/* ─── FILTERS ───────────────────────────────────────────── */
+function applyFilters(){
+  const q=$('#searchInput').val().toLowerCase();
+  const st=$('#filterStatus').val();
+  const cl=$('#filterClient').val();
+  const as=$('#filterAssignee').val();
+  const re=$('#filterRecurring').val();
+  filtered=PROJECTS.filter(p=>{
+    const ms=!q||[p.name,p.client,p.dba,p.assignee].some(v=>(v||'').toLowerCase().includes(q));
+    return ms&&(!st||p.status===st)&&(!cl||p.client===cl)&&(!as||p.assignee===as)&&(!re||p.recurring===re);
+  });
+  currentPage=1;
+  renderTable();
+  if(selectedId&&!filtered.find(p=>p.id===selectedId)) closeDetail();
+}
+
+function clearFilters(){
+  $('#searchInput').val('');
+  $('#filterStatus,#filterClient,#filterAssignee,#filterRecurring').val('');
+  $('.kpi-chip').removeClass('active'); $('.kpi-chip').first().addClass('active');
+  applyFilters();
+}
+
+/* ─── TABLE ─────────────────────────────────────────────── */
+function renderTable(){
+  const pp=parseInt($('#perPageSel').val())||10;
+  const total=filtered.length, pages=Math.max(1,Math.ceil(total/pp));
+  if(currentPage>pages) currentPage=pages;
+  const start=(currentPage-1)*pp, slice=filtered.slice(start,start+pp);
+  const tb=$('#projectsTbody'); tb.empty();
+  if(!slice.length){
+    tb.html('<tr><td colspan="9" class="no-results"><i class="fas fa-search"></i>No projects match your filters.</td></tr>');
+    $('#pageInfo').text(''); $('#pagination').empty(); return;
+  }
+  slice.forEach(p=>{
+    const {done,tot}=tprog(p), pct=tot?Math.round(done/tot*100):0;
+    const fc=pct===100?'prog-full':pct>0?'prog-part':p.status==='Overdue'?'prog-over':'prog-zero';
+    const sel=p.id===selectedId;
+    tb.append(`<tr class="${sel?'selected-row':''}" onclick="openDetail('${p.id}')">
+      <td onclick="event.stopPropagation()">
+        <button class="action-btn" title="Edit" onclick="editProject('${p.id}')"><i class="fas fa-edit"></i></button>
+        <button class="action-btn danger" title="Delete" onclick="delProject('${p.id}')"><i class="fas fa-trash"></i></button>
+      </td>
+      <td><strong>${h(p.name)}</strong>${p.recurring!=='Not Recurring'?`<span class="chip-badge cb-low ml-1" style="font-size:.6rem;"><i class="fas fa-redo mr-1"></i>${h(p.recurring)}</span>`:''}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td><div class="d-flex align-items-center" style="gap:6px;"><div class="prog-wrap"><div class="prog-fill ${fc}" style="width:${pct}%"></div></div><small class="text-muted">${done}/${tot}</small></div></td>
+      <td>${h(p.client)}</td>
+      <td>${h(p.dba||'—')}</td>
+      <td><i class="fas fa-user-circle mr-1 text-muted"></i>${h(p.assignee)}</td>
+      <td style="white-space:nowrap">${fd(p.start)}</td>
+      <td style="white-space:nowrap;${p.status==='Overdue'?'color:#dc3545;font-weight:700':''}">${fd(p.due)}</td>
+    </tr>`);
+  });
+  $('#pageInfo').text(`${start+1}–${Math.min(start+pp,total)} of ${total}`);
+  renderPagination(pages);
+}
+
+function renderPagination(pages){
+  const ul=$('#pagination'); ul.empty();
+  const p=currentPage, prev=p===1, next=p===pages;
+  const btn=(pg,lbl,dis)=>`<li class="page-item${dis?' disabled':''}"><a class="page-link" href="#" onclick="goPage(${pg});return false;">${lbl}</a></li>`;
+  ul.append(btn(1,'«',prev)+btn(p-1,'‹',prev));
+  pageRange(p,pages).forEach(pg=>pg==='…'
+    ?ul.append('<li class="page-item disabled"><a class="page-link">…</a></li>')
+    :ul.append(`<li class="page-item${pg===p?' active':''}"><a class="page-link" href="#" onclick="goPage(${pg});return false;">${pg}</a></li>`));
+  ul.append(btn(p+1,'›',next)+btn(pages,'»',next));
+}
+function pageRange(cur,tot){
+  if(tot<=7) return Array.from({length:tot},(_,i)=>i+1);
+  if(cur<=4) return [1,2,3,4,5,'…',tot];
+  if(cur>=tot-3) return [1,'…',tot-4,tot-3,tot-2,tot-1,tot];
+  return [1,'…',cur-1,cur,cur+1,'…',tot];
+}
+function goPage(p){ currentPage=p; renderTable(); }
+
+/* ─── DETAIL PANEL ──────────────────────────────────────── */
+function openDetail(id){
+  const p=PROJECTS.find(x=>x.id===id); if(!p) return;
+  selectedId=id; renderTable();
+  $('#dp-name').text(p.name);
+  $('#dp-desc').text(p.desc||'No description.');
+  $('#dp-status').text(p.status).attr('class','chip-badge '+stChip(p.status));
+  const {done,tot}=tprog(p), pct=tot?Math.round(done/tot*100):0;
+  const totalSub=p.tasks.reduce((a,t)=>a+t.subtasks.length,0);
+  $('#dp-tsummary').text(`— ${p.tasks.length} tasks, ${totalSub} subtasks`);
+  const meta=[
+    {l:'Client',   v:p.client, sub:p.dba!=='—'?p.dba:''},
+    {l:'Assignee', v:p.assignee},
+    {l:'Start',    v:fd(p.start)},
+    {l:'Due',      v:fd(p.due), cls:p.status==='Overdue'?'color:#dc3545':''},
+    {l:'Recurring',v:p.recurring},
+    {l:'Service',  v:p.service||'—'},
+    {l:'Progress', v:`${done}/${tot} Tasks`, extra:`<div class="prog-bar-big"><div class="prog-bar-big-fill" style="width:${pct}%"></div></div>`}
+  ];
+  $('#dp-meta').html(meta.map(m=>`<div class="meta-cell"><div class="mc-label">${m.l}</div><div class="mc-value" style="${m.cls||''}">${m.v}</div>${m.sub?`<div class="mc-sub">${m.sub}</div>`:''} ${m.extra||''}</div>`).join(''));
+  const tc=$('#dp-tasks'); tc.empty();
+  if(!p.tasks.length){ tc.html('<div class="empty-state"><i class="fas fa-tasks"></i><p>No tasks added yet.</p></div>'); }
+  else {
+    p.tasks.forEach((t,ti)=>{
+      const cSub=t.subtasks.filter(s=>s.status==='Completed').length;
+      const hc=t.status==='Completed'?'completed':t.status==='In Progress'?'in-progress':'';
+      const subs=t.subtasks.length===0?'<p class="text-muted small mb-0"><i>No subtasks.</i></p>'
+        :t.subtasks.map((s,si)=>{
+          const done=s.status==='Completed', sc=done?'done':s.status==='In Progress'?'inprog':'';
+          return `<div class="sub-row ${sc}">
+            <input type="checkbox" id="sb_${t.id}_${si}" ${done?'checked':''} style="width:16px;height:16px;accent-color:#28a745;flex-shrink:0;" onchange="toggleSub('${p.id}','${t.id}',${si},this)">
+            <label for="sb_${t.id}_${si}" class="sri-name ${done?'crossed':''}">${h(s.name)}</label>
+            <div class="sri-meta">
+              <span><i class="fas fa-user mr-1"></i>${h(s.assignee)}</span>
+              <span><i class="fas fa-calendar mr-1"></i>${fd(s.deadline)}</span>
+              <span class="chip-badge ${stChip(s.status)}">${s.status}</span>
+            </div>
+          </div>`;
+        }).join('');
+      tc.append(`<div class="task-card" id="tc_${t.id}">
+        <div class="tc-head ${hc}" onclick="toggleTC('${t.id}')">
+          <div class="t-num">${ti+1}</div>
+          <div class="t-name">${h(t.name)}</div>
+          <div class="t-chips">
+            <span class="chip-badge ${priChip(t.priority)}">${t.priority}</span>
+            <span class="chip-badge ${stChip(t.status)}">${t.status}</span>
+            ${t.subtasks.length?`<span class="chip-badge cb-low">${cSub}/${t.subtasks.length} sub</span>`:''}
+          </div>
+          <i class="fas fa-chevron-down t-chev"></i>
+        </div>
+        <div class="tc-body">
+          <div class="ti-grid mb-3">
+            <div><div class="ti-lbl">Assignee</div><div class="ti-val">${h(t.assignee)}</div></div>
+            <div><div class="ti-lbl">Deadline</div><div class="ti-val">${fd(t.deadline)}</div></div>
+            <div><div class="ti-lbl">Priority</div><div class="ti-val">${t.priority}</div></div>
+            <div><div class="ti-lbl">Status</div><div class="ti-val">${t.status}</div></div>
+          </div>
+          <div class="sl-title"><i class="fas fa-level-down-alt text-success"></i>Subtasks<span class="sl-badge">${cSub}/${t.subtasks.length}</span></div>
+          ${subs}
+        </div>
+      </div>`);
+    });
+  }
+  $('#detailPanel').slideDown(220);
+  $('html,body').animate({scrollTop:$('#detailPanel').offset().top-70},250);
+}
+
+function closeDetail(){ selectedId=null; $('#detailPanel').slideUp(180); renderTable(); }
+function toggleTC(id){ $(`#tc_${id}`).toggleClass('expanded'); }
+
+function toggleSub(pid,tid,si,cb){
+  const p=PROJECTS.find(x=>x.id===pid); if(!p) return;
+  const t=p.tasks.find(x=>x.id===tid); if(!t) return;
+  t.subtasks[si].status=cb.checked?'Completed':'Pending';
+  openDetail(pid); renderKpis(); renderTable();
+}
+
+/* ─── SAVE PROJECT ──────────────────────────────────────── */
+function saveProject(){
+  const id=$('#pj_id').val();
+  const name=$('#pj_name').val().trim();
+  const client=$('#pj_client').val();
+  const start=$('#pj_start').val();
+  const due=$('#pj_due').val();
+  if(!name){flashInv('#pj_name');return;}
+  if(!client){flashInv('#pj_client');return;}
+  if(!start){flashInv('#pj_start');return;}
+  if(!due){flashInv('#pj_due');return;}
+  const dueD=new Date(due); dueD.setHours(0,0,0,0);
+
+  if(id){
+    // Edit existing — don't touch tasks
+    const p=PROJECTS.find(x=>x.id===id);
+    if(p){
+      p.name=name; p.client=client; p.dba=$('#pj_dba').val().trim()||'—';
+      p.start=start; p.due=due; p.assignee=$('#pj_assignee').val();
+      p.recurring=$('#pj_recurring').val(); p.service=$('#pj_service').val();
+      p.desc=$('#pj_desc').val().trim();
+      if(p.status!=='Closed') p.status=dueD<today?'Overdue':p.status==='Overdue'?'Open':p.status;
+      showToast(`"${name}" updated.`);
+    }
+  } else {
+    // Create new — collect any edited template tasks
+    if (_tplEditing) collectEditorValues();
+
+    // Build tasks array from template tasks
+    const projTasks = _tplTasks.map((t,i) => ({
+      id: 'task_'+Date.now()+'_'+i,
+      name: t.name,
+      assignee: t.assignee || $('#pj_assignee').val(),
+      priority: t.priority || 'Medium',
+      status: 'Pending',
+      deadline: t.deadline || due,   // fallback to project due date
+      subtasks: (t.subtasks||[]).map(s=>({
+        name: s.name,
+        assignee: s.assignee || t.assignee || $('#pj_assignee').val(),
+        status: 'Pending',
+        deadline: s.deadline || t.deadline || due
+      }))
+    }));
+
+    PROJECTS.push({
+      id:'p_'+Date.now(), name,
+      status: dueD<today?'Overdue':'Open',
+      client, dba:$('#pj_dba').val().trim()||'—',
+      assignee:$('#pj_assignee').val(),
+      recurring:$('#pj_recurring').val(),
+      service:$('#pj_service').val(),
+      start, due, desc:$('#pj_desc').val().trim(),
+      tasks: projTasks
+    });
+
+    const tCount = projTasks.length;
+    const sCount = projTasks.reduce((a,t)=>a+t.subtasks.length,0);
+    showToast(`Project "${name}" created with ${tCount} task${tCount!==1?'s':''} and ${sCount} subtask${sCount!==1?'s':''}! ✓`);
+  }
+
+  $('#addProjectModal').modal('hide');
+  resetModal();
+  renderKpis(); applyFilters();
+  if(id&&selectedId===id) openDetail(id);
+}
+
+function editProject(id){
+  const p=PROJECTS.find(x=>x.id===id); if(!p) return;
+  $('#projModalTitle').html('<i class="fas fa-pen mr-2"></i>Edit Project');
+  $('#pj_id').val(p.id); $('#pj_name').val(p.name); $('#pj_client').val(p.client);
+  $('#pj_dba').val(p.dba==='—'?'':p.dba); $('#pj_start').val(p.start); $('#pj_due').val(p.due);
+  $('#pj_assignee').val(p.assignee); $('#pj_recurring').val(p.recurring);
+  $('#pj_service').val(p.service); $('#pj_desc').val(p.desc);
+  $('#addProjectModal').modal('show');
+}
+
+function resetModal(){
+  $('#projModalTitle').html('<i class="fas fa-plus-circle mr-2"></i>Add Project');
+  $('#pj_id,#pj_name,#pj_dba,#pj_start,#pj_due,#pj_desc').val('');
+  $('#pj_client').val('');
+  // Reset template task state
+  _tplTasks = [];
+  _tplEditing = false;
+  $('#tpl-tasks-section').hide();
+  $('#tpl-tasks-preview-ro,#tpl-tasks-editor').empty();
+  $('#tpl-add-task-row,#tpl-tasks-editor').hide();
+  $('#tpl-tasks-preview-ro').show();
+  $('#tplEditToggleLabel').text('Edit Tasks');
+  $('#extraTaskName').val('');
+}
+
+$('#addProjectModal').on('hidden.bs.modal', resetModal);
+
+function delProject(id){
+  const p=PROJECTS.find(x=>x.id===id); if(!p) return;
+  if(!confirm(`Delete "${p.name}"?\nThis cannot be undone.`)) return;
+  PROJECTS=PROJECTS.filter(x=>x.id!==id);
+  if(selectedId===id) closeDetail();
+  renderKpis(); applyFilters();
+  showToast(`"${p.name}" deleted.`,'danger');
+}
+
+function flashInv(sel){ $(sel).addClass('is-invalid'); setTimeout(()=>$(sel).removeClass('is-invalid'),2000); $(sel).focus(); }
+
+/* ─── TEMPLATE MODAL ────────────────────────────────────── */
+function renderTplModal(q='', catFilter=''){
+  // Load from localStorage (saved by templates.html) or fallback to TMPL
+  let source = TMPL;
+  try { const r=localStorage.getItem('wf_templates'); if(r){ const p=JSON.parse(r); if(p&&p.length) source=p; } } catch(e){}
+
+  // Category filter buttons
+  const cats = [...new Set(source.map(t=>t.category||'Other'))].sort();
+  const catHtml = ['All',...cats].map(c=>`
+    <button class="btn btn-sm ${(!catFilter&&c==='All')||(catFilter===c)?'btn-dark':'btn-outline-secondary'}"
+      style="border-radius:20px;font-size:.72rem;padding:3px 12px;"
+      onclick="renderTplModal($('#tplSearch').val(),'${c==='All'?'':c}')">${c}</button>
+  `).join('');
+  $('#tpl-cat-filters').html(catHtml);
+
+  const list = source.filter(t => {
+    const mq = !q || (t.name||'').toLowerCase().includes(q.toLowerCase()) || (t.category||'').toLowerCase().includes(q.toLowerCase());
+    const mc = !catFilter || t.category===catFilter;
+    return mq && mc;
+  });
+
+  if (!list.length) {
+    $('#tplList').html('<div style="text-align:center;padding:40px;color:#adb5bd;"><i class="fas fa-search fa-2x mb-2 d-block"></i>No templates found.</div>');
+    return;
+  }
+
+  // Render as grid of cards
+  const catColors = {Tax:'#17a2b8',Insurance:'#6f42c1',POS:'#fd7e14',CRA:'#dc3545',Other:'#28a745'};
+
+  const cards = list.map(t => {
+    const color    = t.color || catColors[t.category] || '#28a745';
+    const tasks    = t.tasks || [];
+    const usedBy   = (t.savedForClients||[]);
+    const useCount = (t.usageHistory||[]).length;
+
+    const taskList = tasks.slice(0,5).map((tk,i)=>`
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 0;${i<Math.min(tasks.length,5)-1?'border-bottom:1px dashed #f0f0f0;':''}">
+        <span style="width:18px;height:18px;background:${color}22;color:${color};border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;flex-shrink:0;">${i+1}</span>
+        <span style="font-size:.78rem;color:#3a3f50;flex:1;">${h(tk.name)}</span>
+        ${tk.assignee||tk.defaultAssignee?`<span style="font-size:.65rem;color:#adb5bd;"><i class="fas fa-user" style="font-size:.55rem;"></i> ${h(tk.assignee||tk.defaultAssignee)}</span>`:''}
+      </div>`).join('');
+    const moreLabel = tasks.length>5?`<div style="font-size:.7rem;color:#adb5bd;padding-top:4px;">+${tasks.length-5} more tasks…</div>`:'';
+
+    const clientBadges = usedBy.slice(0,2).map(c=>`<span style="background:#f0fdf4;border:1px solid #c3e6cb;border-radius:10px;padding:1px 7px;font-size:.65rem;font-weight:600;color:#28a745;"><i class="fas fa-building" style="font-size:.5rem;"></i> ${h(c)}</span>`).join('');
+    const moreClients  = usedBy.length>2?`<span style="font-size:.65rem;color:#adb5bd;">+${usedBy.length-2}</span>`:'';
+
+    return `<div style="background:#fff;border:1.5px solid #e9ecef;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:.2s;hover:transform translateY(-2px);" class="tpl-sel-card" data-id="${h(t.id||t.name)}">
+      <!-- Card top color bar + header -->
+      <div style="background:linear-gradient(135deg,${color}15,${color}08);border-bottom:3px solid ${color};padding:14px 16px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-weight:800;font-size:.92rem;color:#1e2230;">${h(t.name)}</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+              <span style="background:${color}22;color:${color};border-radius:10px;padding:1px 8px;font-size:.65rem;font-weight:700;">${h(t.category||'Other')}</span>
+              <span style="background:#e9ecef;color:#495057;border-radius:10px;padding:1px 8px;font-size:.65rem;font-weight:700;"><i class="fas fa-tasks" style="font-size:.55rem;"></i> ${tasks.length} tasks</span>
+              ${useCount?`<span style="background:#e8f5e9;color:#28a745;border-radius:10px;padding:1px 8px;font-size:.65rem;font-weight:700;"><i class="fas fa-check" style="font-size:.55rem;"></i> Used ${useCount}×</span>`:''}
+            </div>
+          </div>
+          <button class="btn btn-success btn-sm" style="white-space:nowrap;flex-shrink:0;" onclick="useTemplate('${h(t.id||t.name)}','${h(t.name)}')">
+            <i class="fas fa-play mr-1"></i>Use This
+          </button>
+        </div>
+        ${t.description?`<div style="font-size:.75rem;color:#6c757d;margin-top:6px;">${h(t.description)}</div>`:''}
+      </div>
+
+      <!-- Task list -->
+      <div style="padding:12px 16px;flex:1;">
+        <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#adb5bd;margin-bottom:6px;"><i class="fas fa-tasks mr-1"></i>Tasks included</div>
+        ${tasks.length ? taskList+moreLabel : '<div style="font-size:.75rem;color:#adb5bd;font-style:italic;">No tasks defined</div>'}
+      </div>
+
+      <!-- Footer: used with clients -->
+      ${usedBy.length?`<div style="padding:8px 16px;background:#f8f9fa;border-top:1px solid #f0f0f0;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+        <span style="font-size:.65rem;color:#adb5bd;margin-right:2px;"><i class="fas fa-history"></i> Used with:</span>
+        ${clientBadges}${moreClients}
+      </div>`:''}
+    </div>`;
+  }).join('');
+
+  $('#tplList').html(`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;">${cards}</div>`);
+}
+
+// Active template tasks being edited in the modal
+
+
+function useTemplate(idOrName, displayName){
+  // Find template in localStorage or fallback
+  let tpl = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem('wf_templates')||'[]');
+    tpl = saved.find(t=>t.id===idOrName || t.name===idOrName);
+  } catch(e){}
+  if (!tpl) tpl = TMPL.find(t=>t.id===idOrName || t.name===idOrName || t.name===displayName);
+
+  $('#templateModal').modal('hide');
+  resetModal();
+  _tplEditing = false;
+
+  if (tpl) {
+    // Deep clone tasks for editing
+    _tplTasks = JSON.parse(JSON.stringify(tpl.tasks||[])).map((t,i)=>({
+      id: t.id||'tt_'+i, name:t.name||'', assignee:t.assignee||t.defaultAssignee||'',
+      priority:'Medium', deadline:'', subtasks:(t.subtasks||[]).map(s=>({name:s.name||'',assignee:s.assignee||s.defaultAssignee||'',deadline:s.deadline||''}))
+    }));
+  } else {
+    _tplTasks = [];
+  }
+
+  const name = displayName || idOrName;
+  $('#projModalTitle').html(`<i class="fas fa-copy mr-2 text-success"></i>From Template: <strong>${h(name)}</strong>`);
+  $('#pj_name').val(name + ' – ' + new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'}));
+  $('#pj_service').val(mapTemplateToService(name));
+
+  // Show task section
+  if (_tplTasks.length) {
+    $('#tpl-task-count-badge').text(_tplTasks.length + ' tasks');
+    renderTplTasksPreview();
+    $('#tpl-tasks-section').slideDown(200);
+  } else {
+    $('#tpl-tasks-section').hide();
+  }
+
+  setTimeout(()=>$('#addProjectModal').modal('show'), 350);
+}
+
+function mapTemplateToService(name) {
+  const n = name.toLowerCase();
+  if (n.includes('hst') || n.includes('t1') || n.includes('t2')) return 'HST Filing';
+  if (n.includes('insurance')) return 'Insurance';
+  if (n.includes('pos')) return 'POS';
+  return '—';
+}
+
+function renderTplTasksPreview() {
+  const ro = $('#tpl-tasks-preview-ro'); ro.empty();
+  _tplTasks.forEach((t,i) => {
+    ro.append(`<div class="tpl-preview-row">
+      <div class="tpr-num">${i+1}</div>
+      <div class="tpr-name">${h(t.name)}</div>
+      ${t.assignee?`<div class="tpr-assignee"><i class="fas fa-user mr-1"></i>${h(t.assignee)}</div>`:''}
+      ${t.subtasks&&t.subtasks.length?`<div class="tpr-sub"><i class="fas fa-level-down-alt mr-1"></i>${t.subtasks.length} sub</div>`:''}
+    </div>`);
+  });
+}
+
+function toggleTplTasksEditor() {
+  _tplEditing = !_tplEditing;
+  $('#tplEditToggleLabel').text(_tplEditing ? 'Done Editing' : 'Edit Tasks');
+  if (_tplEditing) {
+    $('#tpl-tasks-preview-ro').hide();
+    renderTplTasksEditor();
+    $('#tpl-tasks-editor').show();
+    $('#tpl-add-task-row').show();
+  } else {
+    // Read back edited values
+    collectEditorValues();
+    $('#tpl-tasks-editor').hide();
+    $('#tpl-add-task-row').hide();
+    renderTplTasksPreview();
+    $('#tpl-tasks-preview-ro').show();
+  }
+}
+
+function renderTplTasksEditor() {
+  const wrap = $('#tpl-tasks-editor'); wrap.empty();
+  _tplTasks.forEach((t, ti) => {
+    const subs = (t.subtasks||[]).map((s,si)=>`
+      <div class="sub-edit-row" id="subrow_${ti}_${si}">
+        <i class="fas fa-level-down-alt text-muted" style="font-size:.7rem;"></i>
+        <input type="text" value="${h(s.name)}" placeholder="Subtask name" id="sname_${ti}_${si}">
+        <select id="sass_${ti}_${si}">
+          <option value="">Assignee</option>
+          <option ${s.assignee==='syed shiraz'?'selected':''}>syed shiraz</option>
+          <option ${s.assignee==='Admin'?'selected':''}>Admin</option>
+          <option ${s.assignee==='John Doe'?'selected':''}>John Doe</option>
+          <option ${s.assignee==='Jane Smith'?'selected':''}>Jane Smith</option>
+        </select>
+        <input type="date" id="sdl_${ti}_${si}" value="${s.deadline||''}" style="width:130px;">
+        <button class="del-sub" onclick="deleteSubFromEditor(${ti},${si})"><i class="fas fa-times"></i></button>
+      </div>`).join('');
+
+    wrap.append(`<div class="tpl-edit-row" id="editrow_${ti}">
+      <div class="ter-header">
+        <div class="ter-num">${ti+1}</div>
+        <input type="text" value="${h(t.name)}" id="tname_${ti}" placeholder="Task name" style="flex:1;min-width:120px;">
+        <select id="tass_${ti}" style="width:140px;">
+          <option value="">Assignee</option>
+          <option ${t.assignee==='syed shiraz'?'selected':''}>syed shiraz</option>
+          <option ${t.assignee==='Admin'?'selected':''}>Admin</option>
+          <option ${t.assignee==='John Doe'?'selected':''}>John Doe</option>
+          <option ${t.assignee==='Jane Smith'?'selected':''}>Jane Smith</option>
+        </select>
+        <select id="tpri_${ti}" style="width:100px;">
+          <option ${t.priority==='High'?'selected':''}>High</option>
+          <option ${t.priority==='Medium'?'selected':''}>Medium</option>
+          <option ${t.priority==='Low'?'selected':''}>Low</option>
+        </select>
+        <input type="date" id="tdl_${ti}" value="${t.deadline||''}" style="width:140px;" title="Task deadline">
+        <button class="del-sub" onclick="deleteTaskFromEditor(${ti})" title="Remove task"><i class="fas fa-trash" style="color:#dc3545;"></i></button>
+      </div>
+      ${subs?`<div class="sub-editor-list" id="sublst_${ti}">${subs}<button class="btn btn-xs btn-outline-secondary mt-1" onclick="addSubToEditor(${ti})"><i class="fas fa-plus mr-1"></i>Add Subtask</button></div>`
+        :`<div class="sub-editor-list" id="sublst_${ti}"><button class="btn btn-xs btn-outline-secondary" onclick="addSubToEditor(${ti})"><i class="fas fa-plus mr-1"></i>Add Subtask</button></div>`}
+    </div>`);
+  });
+}
+
+function collectEditorValues() {
+  _tplTasks.forEach((t, ti) => {
+    t.name     = ($(`#tname_${ti}`).val()||'').trim() || t.name;
+    t.assignee = $(`#tass_${ti}`).val()||'';
+    t.priority = $(`#tpri_${ti}`).val()||'Medium';
+    t.deadline = $(`#tdl_${ti}`).val()||'';
+    t.subtasks.forEach((s, si) => {
+      s.name     = ($(`#sname_${ti}_${si}`).val()||'').trim() || s.name;
+      s.assignee = $(`#sass_${ti}_${si}`).val()||'';
+      s.deadline = $(`#sdl_${ti}_${si}`).val()||'';
+    });
+  });
+}
+
+function deleteTaskFromEditor(ti) {
+  collectEditorValues();
+  _tplTasks.splice(ti, 1);
+  renderTplTasksEditor();
+  $('#tpl-task-count-badge').text(_tplTasks.length + ' tasks');
+}
+
+function deleteSubFromEditor(ti, si) {
+  collectEditorValues();
+  _tplTasks[ti].subtasks.splice(si, 1);
+  renderTplTasksEditor();
+}
+
+function addSubToEditor(ti) {
+  collectEditorValues();
+  _tplTasks[ti].subtasks.push({ name:'', assignee:'', deadline:'' });
+  renderTplTasksEditor();
+  $(`#sname_${ti}_${_tplTasks[ti].subtasks.length-1}`).focus();
+}
+
+function addExtraTask() {
+  const name = $('#extraTaskName').val().trim(); if (!name) return;
+  const ass  = $('#extraTaskAssignee').val();
+  if (_tplEditing) collectEditorValues();
+  _tplTasks.push({ id:'tt_'+Date.now(), name, assignee:ass, priority:'Medium', deadline:'', subtasks:[] });
+  $('#tpl-task-count-badge').text(_tplTasks.length + ' tasks');
+  $('#extraTaskName').val('');
+  if (_tplEditing) renderTplTasksEditor(); else renderTplTasksPreview();
+}
+
+/* ─── HELPERS ───────────────────────────────────────────── */
+function tprog(p){ const tot=p.tasks.length, done=p.tasks.filter(t=>t.status==='Completed').length; return{done,tot}; }
+
+function statusBadge(s){
+  const m={'Open':'badge-open','In Progress':'badge-in-progress','Closed':'badge-closed','Overdue':'badge-overdue','Pending':'badge-pending'};
+  return `<span class="badge-status ${m[s]||'badge-pending'}">${s}</span>`;
+}
+
+function stChip(s){
+  return({'Completed':'cb-completed','In Progress':'cb-progress','Pending':'cb-pending',
+          'Open':'cb-completed','Closed':'cb-pending','Overdue':'cb-overdue'})[s]||'cb-pending';
+}
+function priChip(p){ return p==='High'?'cb-high':p==='Low'?'cb-low':'cb-medium'; }
+
+function fd(str){
+  if(!str) return '—';
+  const d=new Date(str+'T00:00:00');
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+function h(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function showToast(msg,type='success'){
+  const bg=type==='danger'?'#dc3545':'#28a745';
+  const ic=type==='danger'?'fa-trash-alt':'fa-check-circle';
+  const t=$(`<div class="wf-toast" style="background:${bg};"><i class="fas ${ic} mr-2"></i>${msg}</div>`);
+  $('body').append(t); setTimeout(()=>t.fadeOut(400,()=>t.remove()),3500);
+}
+</script>
+</body>
+</html>
